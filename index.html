@@ -233,6 +233,13 @@ table.res td.crit{font-size:11.5px;color:var(--body)}
 .reject h3{font:600 15px var(--sans);color:#9C3B29;margin-bottom:9px}
 .reject code{font-family:var(--mono);font-size:12px;display:block;color:#7E2F20;padding:2px 0}
 .reject p{font-size:13.5px;color:var(--body);margin-top:11px;max-width:62ch}
+.gloss{margin-top:34px;border-top:2px solid var(--ink);padding-top:16px}
+.gloss h4{font:600 14px var(--sans);color:var(--ink);margin-bottom:4px}
+.gloss > p{font-size:13.5px;color:var(--mut);margin-bottom:16px;max-width:70ch}
+.gloss dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.gloss dl > div{padding:11px 0;border-bottom:1px solid var(--hair)}
+.gloss dt{font-family:var(--mono);font-size:12.5px;color:var(--violet);margin-bottom:3px}
+.gloss dd{font-size:14px;color:var(--body);line-height:1.5}
 pre{background:var(--ink);color:#E6EAF0;padding:16px;border-radius:5px;font:11.5px/1.55 var(--mono);
     overflow:auto;max-height:330px;margin-top:14px;white-space:pre-wrap;display:none}
 
@@ -266,7 +273,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 @media(max-width:1000px){
   .hero .wrap,.cgrid,.about,.mxwrap{grid-template-columns:minmax(0,1fr)}
   .hero h1{font-size:40px;max-width:none}
-  .steps,.figs,.fields,.tiles,.roles,footer .wrap{grid-template-columns:minmax(0,1fr)}
+  .steps,.figs,.fields,.tiles,.roles,.gloss dl,footer .wrap{grid-template-columns:minmax(0,1fr)}
   table.maps,table.maps thead,table.maps tbody,table.maps tr,table.maps td{display:block;width:auto}
   table.maps thead{display:none}
   table.maps tr{border-bottom:1px solid var(--line);padding:14px 0}
@@ -290,7 +297,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 }
 
 @media print{
-  .mast,.hero,.band,.prov,.cgrid,.acts,footer,pre,#noprint,.tiles,
+  .mast,.hero,.band,.prov,.cgrid,.acts,footer,pre,#noprint,#noprint2,.tiles,
   .page:not(#console),.console > .wrap > h2,.console > .wrap > p.sub,
   .console > .wrap > p.eyebrow,#records > h3,#records > p.hint{display:none!important}
   .page{display:block!important}
@@ -362,22 +369,22 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     <div class="glow"></div>
     <div class="wrap">
       <div>
-        <h1 id="h1">Which virus kills this patient's bacteria?</h1>
-        <p class="lede">When antibiotics stop working, the fallback is a bacteriophage, a virus that eats bacteria. <b>But a phage that clears one patient's infection can do nothing at all to the next.</b></p>
-        <p class="lede">PhageMark ranks the phage bank before anything is plated, then issues the result as a record another laboratory can read and a regulator can check.</p>
+        <h1 id="h1">When antibiotics stop working.</h1>
+        <p class="lede">The fallback is a bacteriophage: a virus that eats bacteria. <b>But each one is picky. It kills some bacteria and ignores others, and you cannot tell which by looking.</b></p>
+        <p class="lede">PhageMark works out which ones to try first, then writes the answer down so another hospital can actually use it.</p>
         <div class="acts">
-          <a class="btn" href="#console">Open the demo console</a>
-          <a class="btn ghost" href="#mission">Why this matters</a>
+          <a class="btn" href="#console">Try the demo</a>
+          <a class="btn ghost" href="#problem">Start from the beginning</a>
         </div>
-        <p class="note">Everything in the console is measured laboratory data, replayed against predictions made with the strain held out. Nothing is simulated.</p>
+        <p class="note">Everything in the demo is real laboratory data. Nothing is simulated.</p>
       </div>
       <svg id="capsid" viewBox="-130 -150 260 300" aria-label="A slowly rotating wireframe model of a bacteriophage"></svg>
     </div>
   </div>
   <div class="tiles">
-    <a href="#clinical"><h3>For clinicians</h3><p>Which infections, how many patients, and why seven trials in the history of the field is not an accident.</p><span class="go">See the evidence</span></a>
-    <a href="#problem"><h3>The problem</h3><p>Every patient needs their own phage, found by hand on agar, one plate at a time.</p><span class="go">See why</span></a>
-    <a href="#console"><h3>The console</h3><p>Pick a real clinical isolate, replay the plates, watch the record refuse to issue.</p><span class="go">Try it</span></a>
+    <a href="#problem"><h3>What a phage is</h3><p>A virus that hunts bacteria. Harmless to you, lethal to them, and very fussy about which ones it will eat.</p><span class="go">See why that matters</span></a>
+    <a href="#gap"><h3>Why it is hard</h3><p>Your infection needs its own phage. Labs find it by testing them one at a time, by hand, overnight.</p><span class="go">See the problem</span></a>
+    <a href="#console"><h3>What we built</h3><p>Software that picks which phages to test first, and writes the result in a form the next hospital can read.</p><span class="go">Try the demo</span></a>
   </div>
 </section>
 
@@ -385,10 +392,10 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 <section class="page band" id="clinical"><div class="wrap">
   <p class="eyebrow">For clinicians</p>
   <h2>Which patients, and what the evidence actually says.</h2>
-  <p class="sub">Phage therapy is already given to real patients, on compassionate or magistral grounds, for infections
-    caused by multidrug-resistant bacteria. Most of it is for carbapenem-resistant <i>Klebsiella pneumoniae</i>,
-    <i>Acinetobacter baumannii</i> and <i>Pseudomonas aeruginosa</i>. The organism in our demo console,
-    <i>E.&nbsp;coli</i>, is the single leading pathogen for deaths linked to resistance.</p>
+  <p class="sub">Phage therapy is already given to real patients today, case by case, where no antibiotic is left
+    to try. Most of it is for drug-resistant <i>Klebsiella pneumoniae</i>, <i>Acinetobacter baumannii</i> and
+    <i>Pseudomonas aeruginosa</i>. <i>E.&nbsp;coli</i>, the bacterium in our demo, is the single biggest killer
+    among drug-resistant infections.</p>
 
   <div class="figs">
     <div class="f"><span class="big">1.27M</span><p>Deaths in 2019 directly attributable to bacterial antimicrobial resistance. <i>E.&nbsp;coli</i> led the six pathogens responsible for 929,000 of them.</p></div>
@@ -420,9 +427,9 @@ footer .fine b{color:#AEB9C7;font-weight:600}
       </tr>
       <tr>
         <td class="trial"><b>Leitner 2021</b><span>Urinary tract infection, 97 patients, Tbilisi, Georgia</span></td>
-        <td class="why">Intravesical phage normalised urine culture in 18% of patients, against 28% for placebo
-          bladder irrigation and 35% for antibiotics. The authors suggested the dose delivered to the bladder,
-          10<sup>4</sup> to 10<sup>5</sup> PFU/mL, may simply have been too low.</td>
+        <td class="why">Phage put straight into the bladder cleared the infection in 18% of patients, against
+          28% for a placebo bladder rinse and 35% for antibiotics. The authors suggested the dose delivered,
+          10<sup>4</sup> to 10<sup>5</sup> PFU/mL, may simply have been too weak.</td>
         <td class="fld"><code>phage_titre</code> and <code>moi</code>, recorded per dose</td>
       </tr>
       <tr>
@@ -464,11 +471,23 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 <!-- ══ problem ══ -->
 <section class="page band" id="problem"><div class="wrap">
   <p class="eyebrow">The problem</p>
-  <h2>One virus, one strain, one patient at a time.</h2>
-  <p class="sub">A bacteriophage is a virus that infects and kills bacteria. For a patient whose infection no longer answers any antibiotic, it is often the only option left, and it is exquisitely specific.</p>
+  <h2>The same infection, in two people, is not the same infection.</h2>
+  <p class="sub">This is the one idea the rest of the site rests on, and it is the part everybody gets wrong.</p>
+
+  <div class="stat" style="margin-top:8px">
+    <span class="big">Two people are told they have an <i>E.&nbsp;coli</i> infection.</span>
+    <p>They are not carrying the same bacteria. The two are as different from each other as a greyhound is from a
+      bulldog: same species, different animal. <b>A phage that wipes out one of them can leave the other completely
+      untouched.</b> That is why there is no such thing as "the <i>E.&nbsp;coli</i> phage", and why every patient
+      needs their own answer, found from scratch.</p>
+  </div>
+
+  <p style="font-size:17px;max-width:66ch;margin:30px 0 38px">So a laboratory takes the patient's bacteria, grows
+    them in a dish, and drips a different phage onto each spot to see which ones kill. One dish, one patient,
+    overnight, by hand. The grid below is what that looks like when you do it for 25 patients and 25 phages at once.</p>
   <div class="mxwrap">
     <div>
-      <div id="mx" role="img" aria-label="A grid of 25 phages against 25 E. coli strains. Filled squares mark pairs where the phage killed the strain."></div>
+      <div id="mx" role="img" aria-label="A grid of 25 phages tested against bacteria from 25 patients. Filled squares mark the pairs where the phage killed the bacteria. Most squares are empty."></div>
       <div class="key">
         <span><b style="background:#4631A4"></b>phage killed it</span>
         <span><b style="background:#DCE1E8"></b>no effect</span>
@@ -476,10 +495,15 @@ footer .fine b{color:#AEB9C7;font-weight:600}
       </div>
     </div>
     <div style="max-width:40ch">
-      <h3 style="font-size:23px;margin-bottom:12px">Nothing about the bacteria tells you which.</h3>
-      <p style="font-size:16px;margin-bottom:14px">Every phage in a bank, tested against every strain, measured on agar. Each column is one patient's bacteria; each row is one phage.</p>
-      <p style="font-size:16px;margin-bottom:14px"><b id="mxrate">&nbsp;</b> Rows and columns are sorted by hit count, which is the only reason any pattern shows at all.</p>
-      <p style="font-size:14.5px;color:var(--mut)">Measured <i>E.&nbsp;coli</i> panel, Noonan et al., <i>Nature Microbiology</i> 11(10), 2026</p>
+      <h3 style="font-size:23px;margin-bottom:12px">Mostly empty. That is the whole problem.</h3>
+      <p style="font-size:16px;margin-bottom:14px">Each column is one patient's bacteria. Each row is one phage.
+        A filled square means that phage killed those bacteria.</p>
+      <p style="font-size:16px;margin-bottom:14px"><b id="mxrate">&nbsp;</b> Pick a phage at random for a new
+        patient and it will almost certainly do nothing. Nothing about the bacteria tells you in advance which
+        square will be filled.</p>
+      <p style="font-size:16px;margin-bottom:14px">We have even sorted the rows and columns to put the busiest
+        ones together. That tidying is the only reason you can see any pattern at all.</p>
+      <p style="font-size:14.5px;color:var(--mut)">Real measured results, Noonan et al., <i>Nature Microbiology</i> 11(10), 2026</p>
     </div>
   </div>
   <div class="acts" style="margin-top:44px">
@@ -490,15 +514,33 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 <!-- ══ gap ══ -->
 <section class="page band" id="gap"><div class="wrap">
   <p class="eyebrow">The harder problem</p>
-  <h2>Two laboratories, two answers, neither comparable.</h2>
-  <p class="sub">Several good models now predict which phage will work. What the field has never had is an agreed way to write down what was measured.</p>
-  <dl class="rows">
-    <div><dt>Validated breakpoints</dt><dd><p><b>None exist.</b> There is no agreed value above which a phage counts as working.</p></dd></div>
-    <div><dt>Reference standard</dt><dd><p><b>None exists.</b> No method is the one against which the others are judged.</p></dd></div>
-    <div><dt>Quality assessment</dt><dd><p><b>No external scheme.</b> No laboratory can check itself against its peers.</p></dd></div>
-    <div><dt>So labs improvise</dt><dd><p>Each uses internal operational criteria <b>that do not transfer between centres.</b> The same phage and the same isolate can be called susceptible in one building and resistant in the next, and both are right, under their own rule.</p></dd></div>
+  <h2>Two labs, same test, two different answers.</h2>
+  <p class="sub">Finding a phage that works is the easy half. The hard half is that when a lab writes down what it
+    found, no other lab can safely believe it.</p>
+
+  <div class="stat" style="margin-top:8px">
+    <span class="big">Two labs weigh the same parcel.</span>
+    <p>One calls it heavy. The other calls it light. Neither is lying and neither made a mistake.
+      <b>Nobody ever agreed what heavy means.</b> That is the actual state of phage testing today, and it is why
+      a result from one hospital is close to worthless at the next one.</p>
+  </div>
+
+  <dl class="rows" style="margin-top:36px">
+    <div><dt>No agreed cut-off</dt><dd><p>Nobody has set the line above which a phage counts as working.
+      Antibiotics have had these lines for seventy years and they are called breakpoints. For phages there are
+      <b>none at all.</b></p></dd></div>
+    <div><dt>No reference method</dt><dd><p>There is no single test that the others are measured against, so two
+      labs can use <b>completely different methods</b> and both be entirely correct.</p></dd></div>
+    <div><dt>No way to check yourself</dt><dd><p>In most of medicine, labs are sent blind samples to confirm they
+      still agree with everyone else. <b>For phages that scheme does not exist</b>, so a lab that has drifted has
+      no way to find out.</p></dd></div>
+    <div><dt>So every lab invents its own rule</dt><dd><p>And the rule stays in that building. The same phage and
+      the same patient's bacteria can be called a success in one hospital and a failure in the next,
+      <b>and both are right, under their own rule.</b></p></dd></div>
   </dl>
-  <p style="margin-top:30px;font-size:19px;max-width:60ch;color:var(--ink)">So PhageMark requires one thing: <b>every call carries the rule that produced it, or it does not get issued.</b></p>
+  <p style="margin-top:30px;font-size:19px;max-width:62ch;color:var(--ink)">So PhageMark insists on one thing:
+    <b>every result has to carry the rule that produced it, or the software refuses to issue it.</b> You can see
+    that refusal happen in the demo.</p>
   <div class="acts" style="margin-top:36px">
     <a class="btn" href="#console">See it refuse</a>
     <a class="btn ghost" href="#mission">Why this matters</a>
@@ -516,8 +558,8 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     <div class="f"><span class="big">6</span><p>Pathogens caused 929,000 of those deaths. <i>E.&nbsp;coli</i>, the organism in this demo, is one of them.</p></div>
   </div>
   <dl class="rows">
-    <div><dt>The fallback works</dt><dd><p>Phage therapy is not speculative. Patients are being treated today, under magistral and compassionate-use pathways, and they recover. The biology is not the bottleneck.</p></dd></div>
-    <div><dt>The bottleneck is paperwork</dt><dd><p>Every treated patient generates a dossier. Every dossier needs a susceptibility result that someone else can read. Today those results are assembled by hand, in spreadsheets, differently at every centre, so they cannot be pooled, compared, or filed.</p></dd></div>
+    <div><dt>The fallback works</dt><dd><p>Phage therapy is not science fiction. Patients are being treated today, one at a time, under the rules that let a doctor reach for an unapproved medicine when nothing else is left. They recover. The biology is not the bottleneck.</p></dd></div>
+    <div><dt>The bottleneck is paperwork</dt><dd><p>Every treated patient produces a file for the regulators, and every file needs a lab result that somebody else can read. Today those results are put together by hand, in spreadsheets, differently at every hospital, so they cannot be pooled, compared or filed.</p></dd></div>
     <div><dt>What we are actually doing</dt><dd><p>Not curing anything. Not replacing the bench. We are making the result portable, so that the evidence from one patient in Tbilisi is worth something to the next patient in Boston. That is a small job, and it is the one nobody has done.</p></dd></div>
   </dl>
   <p style="margin-top:28px;font-size:15px;color:var(--mut)">Figures: Murray et al., <i>Global burden of bacterial antimicrobial resistance in 2019: a systematic analysis</i>, <i>The Lancet</i> 399(10325), 2022.</p>
@@ -529,9 +571,9 @@ footer .fine b{color:#AEB9C7;font-weight:600}
   <h2>Rank, measure, record.</h2>
   <p class="sub">Only the third one is the product. The first is what gets a laboratory to use it.</p>
   <div class="steps">
-    <div><span class="n">01 RANK</span><h3>Test eight, not twenty-three</h3><p>A model orders the whole bank by probability of infection before a plate is poured. You test the top of the list and stop.</p></div>
-    <div><span class="n">02 MEASURE</span><h3>The bench still happens</h3><p>Nothing here replaces the assay. Measured outcomes are recorded against the prediction, so the prediction can be audited later rather than taken on trust.</p></div>
-    <div><span class="n">03 RECORD</span><h3>One format, every centre</h3><p>Method, titre, multiplicity of infection, controls, and the explicit criterion behind every call. No call is accepted without the rule that produced it.</p></div>
+    <div><span class="n">01 RANK</span><h3>Test eight, not twenty-three</h3><p>Before anybody touches a dish, the software puts the whole freezer in order of how likely each phage is to work. The lab tests the top of that list and stops.</p></div>
+    <div><span class="n">02 MEASURE</span><h3>The lab work still happens</h3><p>Nothing here replaces the actual test. The real result is written down next to what was predicted, so the prediction can be checked later instead of believed.</p></div>
+    <div><span class="n">03 RECORD</span><h3>One form, every hospital</h3><p>How the test was done, how strong the phage was, what the checks showed, and the written rule behind every verdict. No verdict is accepted without its rule.</p></div>
   </div>
   <div class="acts" style="margin-top:40px"><a class="btn" href="#console">Open the console</a></div>
 </div></section>
@@ -539,35 +581,35 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 <!-- ══ console ══ -->
 <section class="page band console" id="console"><div class="wrap">
   <p class="eyebrow">Demo console</p>
-  <h2>One patient's isolate, the whole bank, and the record that comes out.</h2>
-  <p class="sub">Pick a strain, replay the plates, then watch the record refuse to issue without its criterion.</p>
+  <h2>One patient, every phage in the freezer, and the document that comes out.</h2>
+  <p class="sub">Pick a patient, run the tests, then watch the software refuse to issue the result when you take
+    the rule away.</p>
 
   <div class="prov"><span>
     <b>This is a replay of a real experiment, not a simulation.</b>
-    The outcomes that land below were measured on agar and published with the <i>E.&nbsp;coli</i> panel in
-    Noonan et al. 2026. The model that ranked them was trained with this strain held out entirely, so it had
-    never seen the isolate it is scoring. The console never calls a model: it reads cached predictions,
-    which is both faster and easier to check.
+    Every result below was measured in an actual laboratory and published in <i>Nature Microbiology</i>.
+    The prediction was made by a model that had never been shown this patient's bacteria, so it is guessing
+    honestly, exactly as it would for somebody who walked in this morning.
   </span></div>
 
   <div class="cgrid">
     <div>
       <div class="panel">
-        <h3>Patient isolate</h3>
-        <p class="hint">Any of the 25 strains. Each was held out of the model that scores it.</p>
-        <select id="strain" aria-label="Patient isolate"></select>
+        <h3>Pick a patient</h3>
+        <p class="hint">Twenty-five real samples. The model never saw any of them while it was being built.</p>
+        <select id="strain" aria-label="Pick a patient"></select>
         <div class="isodesc" id="isodesc"></div>
       </div>
 
       <div class="panel" style="margin-top:32px">
-        <h3>Phage bank, ranked before anything is plated</h3>
-        <p class="hint">Ordered by predicted probability of infection. Hover a row to find it on the plate.</p>
+        <h3>The phage freezer, ranked before any test is run</h3>
+        <p class="hint">Most likely to work at the top. Hover a row to find it on the dish.</p>
         <table class="bank">
           <thead><tr><th></th><th>Phage</th><th colspan="2">Predicted</th><th class="r">Measured</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <div class="acts">
-          <button class="btn" id="run">Replay the first 8 plates</button>
+          <button class="btn" id="run">Run the top 8 tests</button>
           <button class="btn quiet" id="reset">Start over</button>
         </div>
       </div>
@@ -575,33 +617,34 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 
     <div>
       <div class="panel">
-        <h3>The plate view</h3>
-        <p class="hint">The whole phagogram as one circle: the bank laid out by rank, prediction on the
-          outside, what the agar actually did on the inside.</p>
+        <h3>The dish</h3>
+        <p class="hint">The whole test as one picture. Phages in ranked order around the circle, the prediction
+          on the outside, what actually happened on the inside.</p>
         <div class="plateshell" id="plateshell">
           <svg id="plate" viewBox="0 0 580 580" role="img" aria-label="A circular map of the phage bank tested against the selected isolate"></svg>
         </div>
         <div class="platefoot">
           <div class="pkey">
-            <span><i style="background:#FBFBFD;box-shadow:inset 0 0 0 1.5px #4631A4"></i>cleared the lawn</span>
-            <span><i style="background:#C7CFDA"></i>lawn intact</span>
-            <span><i style="box-shadow:inset 0 0 0 1px #D8DEE6"></i>not plated</span>
+            <span><i style="background:#FBFBFD;box-shadow:inset 0 0 0 1.5px #4631A4"></i>bacteria killed</span>
+            <span><i style="background:#C7CFDA"></i>bacteria survived</span>
+            <span><i style="box-shadow:inset 0 0 0 1px #D8DEE6"></i>not tested</span>
           </div>
           <span id="platenote"></span>
         </div>
       </div>
 
       <div class="panel" id="says" style="margin-top:34px">
-        <h3>What it bought you</h3>
-        <p class="hint">Updates as results land.</p>
+        <h3>What that saved</h3>
+        <p class="hint">Updates as each result comes in.</p>
         <div class="says" id="readout"></div>
       </div>
 
       <div class="refuse" id="noprint">
-        <h3>Demo: what the record refuses to do</h3>
-        <p>Every call in a PhageMark record carries the explicit rule that produced it. Strip the rule out and
-          the record will not issue. This is the one field that is ours rather than the literature's.</p>
-        <button class="btn" id="nocrit" aria-pressed="false">Try to issue it without the criterion</button>
+        <h3>Try to break it</h3>
+        <p>Every verdict in a PhageMark record has to carry the written rule behind it. Take the rule away and
+          the software will not let the record out. This is the one piece that is ours rather than the
+          literature's, and it is the whole idea.</p>
+        <button class="btn" id="nocrit" aria-pressed="false">Delete the rule and try to issue it</button>
       </div>
 
       <div class="acts" id="docacts">
@@ -613,10 +656,26 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 
   <div id="records">
     <h3>The record</h3>
-    <p class="hint">Issued the moment the first result lands. This is what leaves the laboratory, and the only
-      part of PhageMark another centre ever sees. Save as PDF prints it as a two-page A4 document.</p>
+    <p class="hint">Written the moment the first result comes in. This is the document that leaves the lab, and
+      the only part of PhageMark the next hospital ever sees. Save as PDF prints it on two sides of A4.</p>
     <div id="out"></div>
     <pre id="raw"></pre>
+
+    <div class="gloss" id="noprint2">
+      <h4>What the words in the record mean</h4>
+      <p>The record keeps the real clinical terms, because the hospital receiving it needs them. Here they are
+        in plain English.</p>
+      <dl>
+        <div><dt>isolate</dt><dd>The bacteria taken out of one patient and grown in the lab.</dd></div>
+        <div><dt>spot assay on double-agar overlay</dt><dd>The standard test. Bacteria are grown as a thin film in a dish and a drop of phage is placed on top to see if it eats a hole.</dd></div>
+        <div><dt>titre, PFU/mL</dt><dd>How concentrated the phage is. PFU means one virus particle capable of killing, so this is how many of those there are per millilitre.</dd></div>
+        <div><dt>multiplicity of infection</dt><dd>How many phage particles are put in per bacterium. Too few and even a good phage looks useless.</dd></div>
+        <div><dt>lysis score</dt><dd>Whether the bacteria were killed. 1 means yes, 0 means no.</dd></div>
+        <div><dt>criterion</dt><dd>The written rule the lab used to decide what counts as killed. This is the field nobody standardised, and the one this software will not publish without.</dd></div>
+        <div><dt>susceptible, resistant</dt><dd>The bacteria were killed by this phage, or they survived it.</dd></div>
+        <div><dt>controls</dt><dd>The checks that prove the test itself worked: bacteria that should grow did grow, and ones that should die did die.</dd></div>
+      </dl>
+    </div>
   </div>
 </div></section>
 
@@ -632,7 +691,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     </div>
     <div>
       <p class="first">When I found out about phage therapy I was looking for where it actually breaks, expecting it to be the biology. It isn't. The biology works. What breaks is that nobody can read anybody else's results.</p>
-      <p>That is a strange thing to find in 2026. Antibiotic susceptibility has had published breakpoints for seventy years. Phage susceptibility has none, no reference standard, and no external quality scheme, so a result that cost a laboratory twenty-four hours and a freezer full of phages is worth almost nothing to the next laboratory that needs it.</p>
+      <p>That is a strange thing to find in 2026. For antibiotics there have been published rules for seventy years about what counts as working. For phages there is nothing: no agreed line, no reference method, no way for a lab to check itself. So a result that cost a lab a full day and a freezer full of samples is worth almost nothing to the next lab that needs it.</p>
       <p>Meanwhile the clock on antibiotics keeps running. I'm a sophomore, and I don't think that disqualifies me from building the boring piece of infrastructure that lets this field pool its evidence. The hard part was never the code. It was reading enough of the literature to work out which small thing was actually missing.</p>
       <p style="font-size:15.5px;color:var(--mut)">Elsewhere: a research lab at Brown working on <i>Plasmodium falciparum</i>, and Division I water polo.</p>
       <div class="acts" style="margin-top:26px">
@@ -877,8 +936,8 @@ function pick(){
   timers.forEach(clearTimeout); timers=[];
   res={}; rec=null; lit=null;
   const d=S[cur];
-  $("isodesc").innerHTML="<b>"+SPECIES+"</b>, "+SOURCE+" isolate &middot; <b>"+d.n+
-    "</b> phages in bank &middot; <b>"+d.pos+"</b> of them work &middot; held out of model training";
+  $("isodesc").innerHTML="<b>"+SPECIES+"</b> from a "+SOURCE+" sample &middot; <b>"+d.n+
+    "</b> phages available &middot; <b>"+d.pos+"</b> of them actually work &middot; model never saw this patient";
   $("run").disabled=false;
   $("pdf").disabled=$("json").disabled=true;
   $("raw").style.display="none";
@@ -895,7 +954,7 @@ function drawBank(){
       +'<td><span class="meter"><span style="width:'+Math.round(p.c*100)+'%"></span></span></td>'
       +'<td class="pc">'+(p.c*100).toFixed(0)+'%</td>'
       +'<td class="out '+(done?(kill?"kill":"miss"):"wait")+'">'
-      +(done?'<i class="dot '+(kill?"f":"o")+'"></i>'+(kill?"killed it":"no effect"):"not plated")
+      +(done?'<i class="dot '+(kill?"f":"o")+'"></i>'+(kill?"killed them":"no effect"):"not tested")
       +'</td></tr>';
   }).join("");
   [...$("rows").rows].forEach(r=>{
@@ -962,7 +1021,7 @@ function drawPlate(){
   s+='<text x="'+C+'" y="'+(C-14)+'" text-anchor="middle" font-family="Georgia,serif" font-size="27" fill="#111621">'+esc(cur)+'</text>';
   s+='<text x="'+C+'" y="'+(C+8)+'" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial" font-size="12" font-style="italic" fill="#7C8795">Escherichia coli</text>';
   s+='<text x="'+C+'" y="'+(C+30)+'" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial" font-size="12.5" fill="#4B5665">'
-    +n+' phages &#183; '+poured+' plated &#183; '+found+' cleared</text>';
+    +n+' phages &#183; '+poured+' tested &#183; '+found+' worked</text>';
 
   $("plate").innerHTML=s;
   $("platenote").textContent="outer arc = predicted probability";
@@ -987,11 +1046,11 @@ function readout(){
   const line=(big,txt,pend)=>'<div><span class="big'+(pend?" pend":"")+'">'+big+'</span><p>'+txt+'</p></div>';
   if(!poured){
     $("readout").innerHTML=
-      line(d.n+" plates","Testing the bank in its own order, this is what you pour before you know anything.",1)
-     +line("not yet","Replay the plates to see where the first working phage actually sat in the ranked list.",1)
+      line(d.n+" tests","What the lab would have to run if it worked through the freezer in no particular order.",1)
+     +line("not yet","Run the tests to see how far down the list the first working phage actually was.",1)
      +line(Math.round(M.auroc*100)+" in 100",
-        "Given one working phage and strain pair and one that does not work, the model ranks the working one "
-        +"higher "+Math.round(M.auroc*100)+" times out of 100, across all "+M.pairs+" held-out pairs.");
+        "Hand the model two phages, one that works on this patient and one that does not. It puts the working "
+        +"one first "+Math.round(M.auroc*100)+" times out of 100, across all "+M.pairs+" pairs it was tested on.");
     return;
   }
   const ranks=d.phages.map((p,i)=>({i:i+1,hit:res[p.p]===1})).filter(x=>x.hit);
@@ -1000,15 +1059,15 @@ function readout(){
   const h5=d.phages.slice(0,5).filter(p=>res[p.p]===1).length;
   const exp=(d.pos*Math.min(t5,d.n)/d.n);
   $("readout").innerHTML=
-    line(poured+" of "+d.n+" plates",
-      "Poured instead of the whole bank. The assay still happens. What changed is how much of it you run.")
-   +line(first?"Plate #"+first:"none yet",
-      first?"Where the first working phage sat in the ranked list. In bank order you would expect to reach one around plate "+d.exp_plates_random+"."
-           :"No working phage has landed yet in the plates poured so far.",first?0:1)
+    line(poured+" of "+d.n+" tests",
+      "Run instead of the whole freezer. The lab work still happens. What changed is how much of it.")
+   +line(first?"Test #"+first:"none yet",
+      first?"How far down the list the first working phage turned out to be. Going through the freezer in its own order you would expect to reach one around test "+d.exp_plates_random+"."
+           :"None of the phages tested so far has killed these bacteria.",first?0:1)
    +line(h5+" of "+t5,
-      "Of the first "+plural(t5,"phage")+" the model picked, this many killed the isolate. Picking at random you would expect about "+exp.toFixed(1)+".")
+      "Of the first "+plural(t5,"phage")+" the model chose, this many killed the bacteria. Choosing at random you would expect about "+exp.toFixed(1)+".")
    +line(found+" of "+d.pos,
-      "Working phages found so far, out of the "+d.pos+" that exist in this bank.");
+      "Working phages found so far, out of the "+d.pos+" that exist in this freezer.");
 }
 
 /* ═══ replay ═══ */
@@ -1049,8 +1108,8 @@ function build(){
       if(!skip)o.criterion=CRITERION;
       return o;}),
     limitations:{
-      means:"Under the stated method, titre, multiplicity of infection and medium, this phage cleared the lawn of this isolate to the value given, judged against the stated criterion.",
-      does_not_mean:"No study has established that an in vitro phage susceptibility measurement predicts clinical response. This result does not say the infection will resolve."}};
+      means:"Under the method, concentration, dose and growth medium stated above, this phage killed this patient's bacteria to the value given, judged against the written rule stated above.",
+      does_not_mean:"No study has yet shown that a phage working in a dish predicts that the patient will get better. This result does not say the infection will clear."}};
 }
 
 function check(r){
@@ -1073,8 +1132,8 @@ function render(){
       ' validation '+(errs.length===1?"error":"errors")+'</h3>'
       +errs.slice(0,3).map(x=>"<code>"+x+"</code>").join("")
       +(errs.length>3?"<code>and "+(errs.length-3)+" more</code>":"")
-      +'<p>A call with no rule behind it is not a result, so PhageMark will not issue the record. '
-      +'Switch the criterion back on to release it.</p></div>';
+      +'<p>A verdict with no rule behind it is not a result, so PhageMark will not issue the record. '
+      +'Switch the rule back on to release it.</p></div>';
     return;
   }
   rec=r; $("pdf").disabled=$("json").disabled=false;
