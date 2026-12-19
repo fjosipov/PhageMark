@@ -1,8 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/schemas/phagogram_report.schema.json",
-  "title": "Phagogram report",
-  "description": "A machine-readable phage susceptibility report. Field set follows the reporting recommendations in Fokas & Vantarakis, Acta Microbiologica Hellenica 71(4):49 (2026), doi:10.3390/amh71040049, which states that no validated breakpoints or reference standard exist and that a report should carry method, phage identity and titre, host, multiplicity of infection, parameter and value, criterion, controls and date, with susceptible/resistant used only alongside an explicit definition and the concurrent antibiogram reported beside it.",
+  "$id": "https://phagemark.org/schemas/phagogram_record.schema.json",
+  "title": "PhageMark phagogram record",
+
+  "description": "A machine-readable phage susceptibility record for one bacterial isolate. The field set follows the reporting recommendations in Fokas & Vantarakis, Acta Microbiologica Hellenica 71(4):49 (2026), doi:10.3390/amh71040049, which states that no validated breakpoints and no reference standard exist for phage susceptibility, that laboratories use internal operational criteria which do not transfer between centres, and that a report should therefore carry method, phage identity and titre, host, multiplicity of infection, parameter and value, criterion, controls and date, with susceptible or resistant used only alongside an explicit definition and with the concurrent antibiogram reported beside it. Two things in this schema are ours rather than theirs and are marked as such below: the enforced criterion constraint, and the optional phage_batch field. Everything else is the published recommendation turned into an object.",
+
   "type": "object",
   "required": [
     "report_id",
@@ -13,11 +15,17 @@
     "limitations"
   ],
   "additionalProperties": false,
+
   "properties": {
     "report_id":   { "type": "string", "minLength": 1 },
     "report_date": { "type": "string", "format": "date" },
     "lab_id":      { "type": "string", "minLength": 1,
-                     "description": "Issuing centre. Without it, two results cannot be compared." },
+                     "description": "Issuing centre. Without it, two results cannot be compared, because the operational criteria behind them are the centre's own." },
+
+    "supersedes": {
+      "type": "string",
+      "description": "OURS, NOT THE REVIEW'S. The report_id this record replaces, where a result has been re-issued. A record that cannot say what it supersedes cannot be audited backwards."
+    },
 
     "isolate": {
       "type": "object",
@@ -26,15 +34,15 @@
       "properties": {
         "isolate_id":      { "type": "string", "minLength": 1 },
         "species":         { "type": "string", "minLength": 1 },
-        "source":          { "type": "string", "description": "urine, sputum, wound, blood, other" },
+        "source":          { "type": "string", "description": "urine, sputum, wound, blood, other. Susceptibility is site-dependent." },
         "antibiogram_ref": { "type": "string",
-                             "description": "Pointer to the concurrent antibiotic susceptibility result." }
+                             "description": "Pointer to the concurrent antibiotic susceptibility result, which the review requires to be reported beside this one." }
       }
     },
 
     "assay": {
       "type": "object",
-      "description": "Conditions shared by every result in this report. Named sources of between-laboratory variability.",
+      "description": "Conditions shared by every result in this record. Each is a named source of between-laboratory variability in the review.",
       "additionalProperties": false,
       "properties": {
         "method":        { "enum": ["spot_assay", "eop_double_agar_overlay",
@@ -48,14 +56,14 @@
 
     "model": {
       "type": "object",
-      "description": "The predictor that ordered the testing, if one was used.",
+      "description": "The predictor that ordered the testing, if one was used. A record should say whether the phages tested were chosen by a model, because that choice determines which phages were never tested at all.",
       "additionalProperties": false,
       "properties": {
-        "model_id":           { "type": "string" },
-        "model_version":      { "type": "string" },
-        "evaluation_regime":  { "enum": ["R1_random_pairs", "R2_new_strain",
-                                         "R3_new_phage", "R4_both_new"],
-                                "description": "How this model was scored. R2 is leave-strain-out." }
+        "model_id":          { "type": "string" },
+        "model_version":     { "type": "string" },
+        "evaluation_regime": { "enum": ["R1_random_pairs", "R2_new_strain",
+                                        "R3_new_phage", "R4_both_new"],
+                               "description": "How this model was scored. R2 is leave-strain-out: the model had never seen the isolate it is ranking." }
       }
     },
 
@@ -67,6 +75,7 @@
 
     "limitations": {
       "type": "object",
+      "description": "Two fixed sentences, carried unedited on every record. The second is the review's own conclusion and is not to be softened.",
       "required": ["means", "does_not_mean"],
       "additionalProperties": false,
       "properties": {
@@ -82,23 +91,35 @@
       "required": ["phage_id", "parameter", "value"],
       "additionalProperties": false,
       "properties": {
-        "phage_id":    { "type": "string", "minLength": 1 },
+        "phage_id": { "type": "string", "minLength": 1 },
+
+        "phage_batch": {
+          "type": "string",
+          "description": "OURS, NOT THE REVIEW'S. The identifier of the phage preparation actually used. A susceptibility result names a phage; a dossier has to name the lot. Optional, because published research panels do not carry batch identifiers at all — which is itself a reason this field exists."
+        },
+
         "phage_titre": {
           "type": "object",
+          "description": "A result without a titre cannot be reproduced.",
           "additionalProperties": false,
           "properties": {
             "value": { "type": "number", "minimum": 0 },
             "unit":  { "enum": ["PFU/mL"] }
           }
         },
-        "parameter": { "enum": ["eop", "lysis_score", "auc_reduction"] },
+
+        "parameter": { "enum": ["eop", "lysis_score", "auc_reduction"],
+                       "description": "What was actually measured." },
         "value":     { "type": "number" },
+
         "criterion": {
           "type": "string",
           "minLength": 1,
-          "description": "The explicit rule converting value into call, e.g. 'EOP >= 0.1 counted as susceptible'."
+          "description": "The explicit rule converting value into call, e.g. 'EOP >= 0.1 counted as susceptible', or 'confluent clearing of the lawn (lysis score 1) counted as susceptible'."
         },
+
         "call": { "enum": ["susceptible", "reduced", "resistant", "not_determined"] },
+
         "controls": {
           "type": "object",
           "additionalProperties": false,
@@ -108,13 +129,14 @@
             "host_only_growth": { "enum": ["pass", "fail"] }
           }
         },
+
         "predicted_rank":        { "type": "integer", "minimum": 1 },
         "predicted_probability": { "type": "number", "minimum": 0, "maximum": 1 }
       },
 
       "allOf": [
         {
-          "$comment": "THE CONSTRAINT. A call without the rule that produced it is not a result. This is the one field the source recommendation implies but does not enforce, and the only part of this schema that is ours.",
+          "$comment": "THE CONSTRAINT. OURS, NOT THE REVIEW'S. A call without the rule that produced it is not a result. The review implies this and does not enforce it; everything else in this schema is theirs. This is the one line that makes the record auditable rather than merely complete, and it is the thing PhageMark demonstrates by refusing to issue a record without it.",
           "if":   { "required": ["call"],
                     "properties": { "call": { "not": { "const": "not_determined" } } } },
           "then": { "required": ["criterion"] }

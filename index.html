@@ -3,343 +3,606 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clearing — phage susceptibility, reported so it can be compared</title>
-<meta name="description" content="Rank a phage bank against a patient's bacterial isolate, then issue a phagogram report in a fixed, comparable format.">
+<title>PhageMark — phage susceptibility, on the record</title>
+<meta name="claude:search" content="PhageMark is a working console for matching bacteriophages to one patient's drug-resistant bacterial isolate. A model ranks a 25-phage bank before anything is plated, measured laboratory outcomes are replayed against that ranking, and the result is issued as an auditable phagogram record that refuses to publish any susceptibility call without the explicit rule behind it. Laid out as a laboratory form in crystal-violet ink, with a 25 by 25 interaction matrix as the hero. Also known as a phagogram report generator or phage susceptibility reporting tool.">
+<meta name="description" content="Rank a phage bank against one patient's bacterial isolate, then issue the result as an auditable record another laboratory can read and a regulator can check.">
 <style>
 :root{
-  --ink:#0f1720; --body:#3d4b5a; --mut:#6b7a89; --line:#e2e8ee; --soft:#f6f8fa;
-  --brand:#0e5a52; --brand-2:#e6f2f0; --good:#15705c; --bad:#a93b2b; --amber:#8a5d05;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --paper:#FBFBFD; --ink:#121722; --ink2:#515C6B; --ink3:#7C8795;
+  --rule:#DBE1E8; --soft:#EDF0F4;
+  --violet:#4631A4; --violet2:#6B55C8; --wash:#EFEBFA;
+  --ochre:#8A5E0A; --ochrew:#FBF3E0; --ochrel:#E8D9AE;
+  --lawn:#E2E6EC;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",ui-serif,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;color:var(--body);background:#fff;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-h1,h2,h3,h4{color:var(--ink);line-height:1.2;letter-spacing:-.02em}
-a{color:var(--brand)}
+html{-webkit-text-size-adjust:100%}
+body{font:16.5px/1.65 var(--sans);color:var(--ink2);background:var(--paper);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+h1,h2,h3{color:var(--ink);font-family:var(--serif);font-weight:400;line-height:1.14;letter-spacing:-.006em}
+p{max-width:68ch}
+a{color:var(--violet)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:2px}
 
-/* nav */
-nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);z-index:50}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
-.brand{display:flex;align-items:baseline;gap:11px}
-.brand b{font-size:19px;color:var(--ink);letter-spacing:.01em;font-weight:700}
-.brand span{font-size:12.5px;color:var(--mut)}
-nav a.gh{font-size:13.5px;text-decoration:none;color:var(--body);border:1px solid var(--line);padding:7px 13px;border-radius:7px}
-nav a.gh:hover{border-color:var(--brand);color:var(--brand)}
+/* ---- masthead: a form header, ruled ---- */
+.mast{border-bottom:1px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:40}
+.mast .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:20px;height:60px}
+.logo{display:flex;align-items:baseline;gap:12px;min-width:0}
+.logo b{font:400 21px var(--serif);color:var(--ink);letter-spacing:-.01em}
+.logo i{font-style:normal;font-size:13px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mast a.jump{font-size:14px;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--violet);padding-bottom:1px;white-space:nowrap}
+.mast a.jump:hover{color:var(--violet)}
 
-/* hero */
-header{padding:66px 0 54px;border-bottom:1px solid var(--line)}
-.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:17px}
-header h1{font-size:46px;max-width:19ch;margin-bottom:20px}
-header p.lead{font-size:19px;max-width:60ch;color:var(--body)}
-header p.lead b{color:var(--ink);font-weight:600}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:38px}
-.facts div{background:#fff;padding:19px 21px}
-.facts b{display:block;font-size:27px;color:var(--ink);letter-spacing:-.02em;font-weight:700}
-.facts span{font-size:13px;color:var(--mut);display:block;margin-top:3px}
+/* ---- hero ---- */
+.hero{padding:62px 0 54px;border-bottom:1px solid var(--rule)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:start}
+.hero h1{font-size:49px;max-width:16ch;margin-bottom:22px}
+.hero .lede{font-family:var(--serif);font-size:19.5px;line-height:1.55;color:var(--ink2);max-width:46ch}
+.hero .lede+.lede{margin-top:15px}
+.hero .lede em{font-style:normal;color:var(--ink);box-shadow:inset 0 -.52em 0 var(--wash)}
 
-/* problem */
-.band{background:var(--soft);border-bottom:1px solid var(--line);padding:50px 0}
-.band h2{font-size:25px;margin-bottom:8px}
-.band>.wrap>p{max-width:62ch;margin-bottom:28px}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.three article{background:#fff;border:1px solid var(--line);border-radius:10px;padding:21px}
-.three h3{font-size:16px;margin-bottom:7px}
-.three p{font-size:14px;color:var(--body)}
-.step{font:700 11px/1 var(--mono);color:var(--brand);background:var(--brand-2);display:inline-block;padding:5px 8px;border-radius:5px;margin-bottom:11px;letter-spacing:.06em}
+/* ---- the matrix: the hero object ---- */
+figure.matrix{margin:0}
+#mx{display:grid;grid-template-columns:repeat(25,13px);gap:2px;width:max-content}
+#mx i{display:block;width:13px;height:13px;border-radius:1.5px}
+#mx i.hit{background:var(--violet)}
+#mx i.no{background:var(--lawn)}
+#mx i.na{background:transparent;box-shadow:inset 0 0 0 1px var(--soft)}
+.mxaxis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3);margin-top:9px;width:375px}
+figure.matrix figcaption{font-size:13px;line-height:1.5;color:var(--ink2);max-width:375px;margin-top:14px}
+.key{display:flex;gap:16px;margin-top:11px;font-size:12px;color:var(--ink3);flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:6px}
+.key b{width:11px;height:11px;border-radius:1.5px;display:block}
 
-/* tool */
-section.tool{padding:52px 0 64px}
-.tool h2{font-size:25px;margin-bottom:8px}
-.tool>.wrap>p.sub{max-width:62ch;margin-bottom:26px}
-#loader{border:2px dashed var(--line);border-radius:12px;padding:46px;text-align:center;cursor:pointer;background:var(--soft)}
-#loader:hover{border-color:var(--brand);background:#fff}
-#loader b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
-#loader small{color:var(--mut);font-size:13.5px}
-#err{color:var(--bad);font-size:13.5px;margin-top:12px}
+/* ---- ruled form rows ---- */
+.band{padding:52px 0;border-bottom:1px solid var(--rule)}
+.band>.wrap>h2{font-size:31px;max-width:34ch;margin-bottom:10px}
+.band>.wrap>p.sub{margin-bottom:34px}
+dl.form{border-top:1px solid var(--ink)}
+dl.form>div{display:grid;grid-template-columns:168px minmax(0,1fr);gap:28px;padding:19px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+dl.form dt{font-size:14px;color:var(--ink3);line-height:1.45}
+dl.form dd h3{font-size:19px;margin-bottom:5px}
+dl.form dd p{font-size:15.5px;max-width:62ch}
 
-#app{display:none}
-.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
-.card{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff}
-.cap{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:14px}
-select{font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff;color:var(--ink);font-family:inherit}
-.who{font-size:13.5px;color:var(--mut);margin-top:10px}
+/* ---- before / after ---- */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:4px}
+.ba>div{background:#fff;padding:24px 26px 26px}
+.ba h3{font-size:16px;font-family:var(--sans);font-weight:600;letter-spacing:0;margin-bottom:3px}
+.ba .cost{font:400 34px var(--serif);color:var(--ink);letter-spacing:-.02em;margin:14px 0 4px}
+.ba .cost small{font:400 14px var(--sans);color:var(--ink3);display:block;margin-top:2px}
+.plates{display:flex;flex-wrap:wrap;gap:5px;margin-top:16px}
+.plates u{display:block;width:17px;height:17px;border-radius:50%;text-decoration:none}
+.plates u.p{background:var(--lawn)}
+.plates u.a{background:var(--violet)}
+.plates u.g{box-shadow:inset 0 0 0 1px var(--soft)}
 
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:0 7px 8px;font-weight:700}
-td{padding:5px 7px;border-top:1px solid #f0f3f6}
-tr.on td{background:#fbfdfc}
-.rk{width:26px;color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
-.ph{font-family:var(--mono);font-size:13px;color:var(--ink)}
-.barw{width:96px;height:8px;background:#eef2f5;border-radius:4px;overflow:hidden}
-.bar{height:8px;background:var(--brand)}
-.pr{width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
-.res{width:82px;font-weight:700;font-size:13px}
-.kill{color:var(--good)}.no{color:var(--bad)}.pend{color:#ccd5dd}
+/* ---- console ---- */
+.console{padding:52px 0;border-bottom:1px solid var(--rule)}
+.prov{display:flex;gap:11px;align-items:flex-start;background:var(--wash);border-left:3px solid var(--violet);padding:14px 17px;font-size:14px;line-height:1.55;color:var(--ink);max-width:76ch;margin-bottom:30px}
+.prov b{font-weight:600}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:34px;align-items:start}
+.panel{border-top:1px solid var(--ink)}
+.panel>h3{font:600 14px var(--sans);color:var(--ink);letter-spacing:0;padding:13px 0 0}
+.panel>p.hint{font-size:13.5px;color:var(--ink3);margin:3px 0 15px}
+select{font:16px var(--sans);padding:11px 12px;border:1px solid var(--rule);border-radius:3px;width:100%;background:#fff;color:var(--ink)}
+select:hover{border-color:var(--violet2)}
+.isodesc{font-size:14px;color:var(--ink2);margin-top:11px;line-height:1.55}
+.isodesc b{color:var(--ink);font-weight:600}
 
-button{font:600 15px inherit;padding:11px 19px;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;font-family:inherit}
-button.ghost{background:#fff;color:var(--brand)}
-button:disabled{opacity:.35;cursor:default}
-.btns{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
-label.tog{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--amber);cursor:pointer;user-select:none}
+table.bank{width:100%;border-collapse:collapse;font-size:14px;margin-top:7px}
+table.bank th{text-align:left;font:600 12.5px var(--sans);color:var(--ink3);padding:0 8px 7px;border-bottom:1px solid var(--rule)}
+table.bank th.r{text-align:right}
+table.bank td{padding:6px 8px;border-bottom:1px solid var(--soft);vertical-align:middle}
+table.bank tr.done{background:#FCFBFE}
+.rk{width:30px;color:var(--ink3);font-variant-numeric:tabular-nums;font-size:13px}
+.ph{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.meter{width:84px;height:7px;background:var(--soft);border-radius:4px;overflow:hidden}
+.meter span{display:block;height:7px;background:var(--violet2)}
+.pc{width:42px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px}
+.out{width:108px;font-size:13px;white-space:nowrap}
+.out.kill{color:var(--violet);font-weight:600}
+.out.miss{color:var(--ink3)}
+.out.wait{color:#C3CAD2}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.dot.f{background:var(--violet)}
+.dot.o{box-shadow:inset 0 0 0 1.5px var(--ink3)}
 
-.m{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid #f0f3f6}
-.m:last-child{border:0}
-.m b{font-variant-numeric:tabular-nums;font-size:19px;color:var(--ink);font-weight:700}
-.m span{font-size:14px;color:var(--ink)}
-.m small{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:1px}
+.acts{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+button{font:600 15px var(--sans);padding:11px 18px;border-radius:3px;border:1px solid var(--violet);background:var(--violet);color:#fff;cursor:pointer}
+button:hover{background:#3A2890;border-color:#3A2890}
+button.ghost{background:#fff;color:var(--violet)}
+button.ghost:hover{background:var(--wash);border-color:var(--violet)}
+button.quiet{background:#fff;color:var(--ink2);border-color:var(--rule)}
+button.quiet:hover{background:var(--soft);color:var(--ink);border-color:var(--ink3)}
+button:disabled{opacity:.34;cursor:default}
+button:disabled:hover{background:#fff;color:var(--violet);border-color:var(--violet)}
 
-/* report */
-#rp{margin-top:20px}
-.doc{border:1px solid var(--line);border-radius:12px;padding:30px 34px;background:#fff}
-.doc .hd{border-bottom:2px solid var(--ink);padding-bottom:13px;margin-bottom:17px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
-.doc .hd h3{font-size:19px}
-.doc .hd .id{font-family:var(--mono);font-size:11.5px;color:var(--mut);text-align:right;line-height:1.5}
-.doc h4{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
-.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 26px;font-size:13.5px}
-.kv div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:3px 0}
-.kv i{font-style:normal;color:var(--mut)}
-.kv b{font-weight:600;color:var(--ink)}
-table.rt{font-size:13px;margin-top:4px}
-table.rt th{border-bottom:1px solid var(--line);padding-bottom:5px}
-table.rt td{padding:5px 7px}
-.note{font-size:12.5px;color:var(--body);border-left:3px solid var(--line);padding:3px 0 3px 13px;margin-top:8px}
-.note b{color:var(--ink)}
-.bad-box{border:1px solid #e9bbb2;background:#fdf3f1;color:var(--bad);border-radius:10px;padding:18px 20px;font-size:14px}
-.bad-box b{display:block;margin-bottom:8px;color:var(--bad)}
-.bad-box div{margin:3px 0}
-.bad-box .tail{color:var(--body);margin-top:10px;font-size:13px}
-pre{background:#0f1720;color:#e4ebf1;padding:15px;border-radius:9px;font:11.5px/1.5 var(--mono);overflow:auto;max-height:340px;margin-top:12px;white-space:pre-wrap;display:none}
+/* plain-language outcome readout */
+.says{border-top:1px solid var(--ink);margin-top:4px}
+.says div{padding:15px 0;border-bottom:1px solid var(--rule)}
+.says .big{font:400 29px/1.1 var(--serif);color:var(--ink);letter-spacing:-.015em;display:block;margin-bottom:4px}
+.says p{font-size:14.5px;color:var(--ink2);max-width:46ch;margin:0}
+.says .pend{color:var(--ink3)}
 
-footer{border-top:1px solid var(--line);padding:38px 0 52px;font-size:13.5px;color:var(--mut)}
-footer h4{font-size:13px;color:var(--ink);margin-bottom:8px}
-footer p{max-width:72ch;margin-bottom:9px}
+/* refusal demo */
+.refuse{border:1px solid var(--ochrel);background:var(--ochrew);padding:17px 19px;margin-top:22px}
+.refuse h3{font:600 14.5px var(--sans);color:var(--ochre);margin-bottom:5px;letter-spacing:0}
+.refuse p{font-size:13.5px;color:#6B4D13;max-width:58ch;margin-bottom:12px}
+.refuse button{border-color:var(--ochre);background:#fff;color:var(--ochre);font-size:14px;padding:9px 15px}
+.refuse button:hover{background:#fff;border-color:#6B4D13;color:#6B4D13}
+.refuse button[aria-pressed="true"]{background:var(--ochre);color:#fff;border-color:var(--ochre)}
 
-@media(max-width:900px){
-  .grid,.three,.facts,.kv{grid-template-columns:1fr}
-  header h1{font-size:34px}
+/* the record — full width, because it is the deliverable */
+#records{margin-top:40px}
+#records>h3{font:600 14px var(--sans);color:var(--ink);border-top:1px solid var(--ink);padding-top:13px}
+#records>p.hint{font-size:13.5px;color:var(--ink3);margin:3px 0 16px;max-width:70ch}
+.doc{border:1px solid var(--rule);background:#fff;padding:32px 36px}
+.scroller{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.doc .top{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.doc .top h3{font-size:19px}
+.doc .top .sn{font-family:var(--mono);font-size:11.5px;color:var(--ink3);text-align:right;line-height:1.6}
+.doc h4{font:600 12.5px var(--sans);color:var(--ink3);margin:19px 0 7px;letter-spacing:0}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;font-size:13.5px}
+.fields div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--soft)}
+.fields i{font-style:normal;color:var(--ink3)}
+.fields b{font-weight:600;color:var(--ink);text-align:right}
+table.res{width:100%;min-width:620px;border-collapse:collapse;font-size:12.5px}
+table.res th{text-align:left;font:600 11.5px var(--sans);color:var(--ink3);padding:0 7px 6px;border-bottom:1px solid var(--rule)}
+table.res td{padding:6px 7px;border-bottom:1px solid var(--soft)}
+table.res td.crit{font-size:11.5px;color:var(--ink2)}
+.means{font-size:13px;line-height:1.6;border-left:2px solid var(--rule);padding:2px 0 2px 14px;margin-top:9px;max-width:72ch}
+.means b{color:var(--ink);font-weight:600}
+.reject{border:1px solid #D9A9A0;background:#FDF4F2;padding:19px 21px}
+.reject h3{font:600 15px var(--sans);color:#9C3B29;margin-bottom:9px;letter-spacing:0}
+.reject code{font-family:var(--mono);font-size:12px;display:block;color:#7E2F20;padding:2px 0}
+.reject p{font-size:13.5px;color:var(--ink2);margin-top:11px;max-width:62ch}
+pre{background:var(--ink);color:#E6EAF0;padding:16px;border-radius:3px;font:11.5px/1.55 var(--mono);overflow:auto;max-height:330px;margin-top:14px;white-space:pre-wrap;display:none}
+
+/* buyers */
+.buyers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.buyers>div{background:#fff;padding:21px 23px}
+.buyers h3{font:600 15.5px var(--sans);letter-spacing:0;margin-bottom:4px}
+.buyers .who{font-size:13px;color:var(--violet);margin-bottom:9px}
+.buyers p{font-size:14px;max-width:46ch}
+
+footer{padding:40px 0 60px;font-size:13.5px;color:var(--ink3)}
+footer h4{font:600 13.5px var(--sans);color:var(--ink);margin-bottom:8px}
+footer p{max-width:78ch;margin-bottom:10px}
+footer a{color:var(--ink2)}
+
+@media(max-width:940px){
+  .hero .grid,.cgrid,.ba,.buyers{grid-template-columns:minmax(0,1fr)}
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .doc{padding:22px 20px}
+  .hero h1{font-size:36px;max-width:none}
+  .band>.wrap>h2{font-size:26px}
+  dl.form>div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .wrap{padding:0 20px}
+  #mx{grid-template-columns:repeat(25,11px)}
+  #mx i{width:11px;height:11px}
+  .mxaxis,figure.matrix figcaption{width:auto;max-width:325px}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* print = the PDF */
+/* the PDF */
 @media print{
-  nav,header,.band,.tool h2,.tool p.sub,.grid>.card:first-child,#metricsCard,
-  .btns,#loader,footer,pre,#printhide{display:none!important}
-  body{background:#fff}
+  .mast,.hero,.band,.prov,.cgrid,.acts,footer,pre,#noprint,
+  .console>.wrap>h2,.console>.wrap>p.sub,#records>h3,#records>p.hint{display:none!important}
+  body{background:#fff;font-size:11pt}
   .wrap{max-width:none;padding:0}
-  section.tool{padding:0}
-  .grid{display:block}
-  #rp{margin:0}
-  .doc{border:0;padding:0;border-radius:0}
-  .doc .hd{border-bottom:2px solid #000}
+  .console{padding:0;border:0}
+  #records{margin:0}
+  .scroller{overflow:visible}
+  table.res{min-width:0}
+  .doc{border:0;padding:0}
+  .doc .top{border-bottom:2px solid #000}
   @page{size:A4;margin:18mm 16mm}
-  table.rt tr{page-break-inside:avoid}
+  table.res tr,.means{page-break-inside:avoid}
   .doc h4{page-break-after:avoid}
 }
 </style>
 </head>
 <body>
 
-<nav><div class="wrap">
-  <div class="brand"><b>CLEARING</b><span>phage susceptibility, reported so it can be compared</span></div>
-  <a class="gh" href="#tool">Open the console</a>
-</div></nav>
-
-<header><div class="wrap">
-  <div class="eyebrow">Strain-level phage matching</div>
-  <h1>Which virus kills this patient's bacteria?</h1>
-  <p class="lead">Antibiotics fail; bacteriophages are the alternative. But a phage kills one
-    bacterial strain and ignores the next, so every patient needs their own match — found today by
-    testing a freezer of phages against their isolate by hand, one plate at a time.
-    <b>Clearing ranks the bank before you test it, then issues the result in a format another
-    laboratory can actually read.</b></p>
-  <div class="facts">
-    <div><b>18&ndash;24 h</b><span>to read one phagogram by double-agar overlay</span></div>
-    <div><b>0&ndash;97%</b><span>reported true-positive rates across published prediction tools</span></div>
-    <div><b>none</b><span>validated breakpoints or reference standard, as of 2026</span></div>
-  </div>
+<header class="mast"><div class="wrap">
+  <span class="logo"><b>PhageMark</b><i>phage susceptibility, on the record</i></span>
+  <a class="jump" href="#console">Open the console</a>
 </div></header>
 
-<div class="band"><div class="wrap">
-  <h2>The result is not the hard part. Comparing it is.</h2>
-  <p>Several good models now predict strain-level phage–host interactions. What the field does not
-    have is any agreement on how a susceptibility result should be measured, called or written down.</p>
-  <div class="three">
-    <article><div class="step">01 RANK</div><h3>Test eight, not three hundred</h3>
-      <p>A model trained on published interaction data orders the whole bank by probability
-         before a single plate is poured. You test the top of the list.</p></article>
-    <article><div class="step">02 MEASURE</div><h3>The assay still happens</h3>
-      <p>Nothing here replaces the bench. Measured outcomes are recorded against the prediction,
-         so the prediction can be audited later rather than taken on trust.</p></article>
-    <article><div class="step">03 REPORT</div><h3>One format, every centre</h3>
-      <p>Method, titre, multiplicity of infection, controls, and the explicit criterion behind
-         every call. No call is accepted without the rule that produced it.</p></article>
+<section class="hero"><div class="wrap"><div class="grid">
+  <div>
+    <h1>Which virus kills this patient's bacteria?</h1>
+    <p class="lede">When antibiotics stop working, the fallback is a bacteriophage — a virus that eats bacteria. The catch is that <em>a phage that kills one patient's E.&nbsp;coli can do nothing at all to the next</em>. So every patient needs their own match, found by hand on agar plates.</p>
+    <p class="lede">PhageMark predicts which phages to test, then issues the result as a record another laboratory can read and a regulator can check.</p>
   </div>
-</div></div>
+  <figure class="matrix">
+    <div id="mx" role="img" aria-label="Grid of 25 phages against 25 E. coli strains. Filled squares mark the pairs where the phage killed the strain."></div>
+    <div class="mxaxis"><span>25 E.&nbsp;coli strains&nbsp;→</span><span id="mxrate"></span></div>
+    <div class="key">
+      <span><b style="background:#4631A4"></b>phage killed it</span>
+      <span><b style="background:#E2E6EC"></b>no effect</span>
+      <span><b style="box-shadow:inset 0 0 0 1px #EDF0F4"></b>not tested</span>
+    </div>
+    <figcaption>Every phage in the bank against every strain, measured in the laboratory. Rows and columns are sorted by how many pairs they hit, which is the only reason any pattern shows at all. Nothing about the bacteria tells you which squares are filled.</figcaption>
+  </figure>
+</div></div></section>
 
-<section class="tool" id="tool"><div class="wrap">
-  <h2>Console</h2>
-  <p class="sub">A patient isolate held out of training, the bank ranked against it, and the report
-     that comes out the other end.</p>
+<section class="band"><div class="wrap">
+  <h2>Finding the match is slow. Writing it down is worse.</h2>
+  <p class="sub">Prediction models for this already exist, and several are good. What the field has never had is an agreed way to record what was measured.</p>
+  <dl class="form">
+    <div>
+      <dt>What happens now</dt>
+      <dd><h3>You pour the whole freezer</h3><p>A phagogram is read by double-agar overlay: every phage in the bank spotted on a lawn of the patient's isolate. Each round of plates takes 18 to 24 hours to read, and a bank of two dozen phages is a lot of plates.</p></dd>
+    </div>
+    <div>
+      <dt>The harder problem</dt>
+      <dd><h3>Two labs, two answers, neither comparable</h3><p>There are no validated breakpoints and no reference standard for phage susceptibility. Laboratories use internal operational criteria that do not transfer between centres, and no external quality assessment scheme exists. The same phage and the same isolate can be called susceptible in one building and resistant in the next.</p></dd>
+    </div>
+    <div>
+      <dt>Why it now costs money</dt>
+      <dd><h3>The record is the deliverable</h3><p>Phage therapy runs on magistral and compassionate-use pathways. Ph.&nbsp;Eur. chapter 5.31 on phage therapy medicinal products came into force in January 2025, and becomes binding wherever a monograph references it; an IND needs the same chain written down in Module 3. This isolate, this bank, this prediction, these assay conditions, this criterion, this call. A result nobody can audit is not a result anyone can file.</p></dd>
+    </div>
+  </dl>
+</div></section>
 
-  <div id="loader">
-    <b>Load predictions</b>
-    <small>Drop <code>select_features_model_predictions.csv</code> here, or click to choose it</small>
-    <div id="err"></div>
-  </div>
-  <input type="file" id="file" accept=".csv" hidden>
-
-  <div id="app">
-    <div class="grid">
-      <div class="card">
-        <div class="cap">Patient isolate</div>
-        <select id="strain"></select>
-        <div class="who" id="who"></div>
-        <div class="cap" style="margin:22px 0 10px">Phage bank &mdash; ranked before testing</div>
-        <table><thead><tr><th></th><th>Phage</th><th colspan="2">Predicted</th><th>Measured</th></tr></thead>
-          <tbody id="rows"></tbody></table>
-        <div class="btns">
-          <button id="run">Run plate &mdash; top 8</button>
-          <button id="reset" class="ghost">Reset</button>
-        </div>
-      </div>
-
-      <div>
-        <div class="card" id="metricsCard">
-          <div class="cap">What it bought you</div>
-          <div id="metrics"></div>
-        </div>
-        <div class="btns" id="printhide">
-          <button id="pdf" class="ghost" disabled>Save report as PDF</button>
-          <button id="json" class="ghost" disabled>Show JSON</button>
-          <label class="tog"><input type="checkbox" id="nocrit"> emit without criterion</label>
-        </div>
-        <div id="rp"></div>
-        <pre id="raw"></pre>
-      </div>
+<section class="band"><div class="wrap">
+  <h2>What the ranking actually buys</h2>
+  <p class="sub">Shown for <b id="banam">—</b>, the isolate loaded in the console below. Every number here is computed from the measured panel, in the page.</p>
+  <div class="ba">
+    <div>
+      <h3>Testing in bank order</h3>
+      <p style="font-size:14.5px">You have no reason to prefer one phage over another, so you pour the lot.</p>
+      <div class="cost" id="ba1">—<small id="ba1s">&nbsp;</small></div>
+      <div class="plates" id="bap1"></div>
+    </div>
+    <div>
+      <h3>Testing in ranked order</h3>
+      <p style="font-size:14.5px">The model scores all of them first. You pour the top of the list and stop.</p>
+      <div class="cost" id="ba2">—<small id="ba2s">&nbsp;</small></div>
+      <div class="plates" id="bap2"></div>
     </div>
   </div>
 </div></section>
 
+<section class="console" id="console"><div class="wrap">
+  <h2 style="font-size:31px;margin-bottom:10px">Console</h2>
+  <p class="sub" style="margin-bottom:22px">One patient's isolate, the bank ranked against it, and the record that comes out the other end.</p>
+
+  <div class="prov">
+    <span>
+      <b>This is a replay of a real experiment, not a simulation.</b>
+      The outcomes that land below were measured on agar in the laboratory and published with the
+      <i>E. coli</i> panel in Noonan et al. 2026. The model that ranked them was trained with this strain
+      held out entirely, so it had never seen the isolate it is scoring. Nothing here is invented, and the
+      console never calls a model — it reads cached predictions, which is both faster and easier to check.
+    </span>
+  </div>
+
+  <div class="cgrid">
+    <div>
+      <div class="panel">
+        <h3>Patient isolate</h3>
+        <p class="hint">Pick any of the 25 strains. Each one was held out of the model that scores it.</p>
+        <select id="strain" aria-label="Patient isolate"></select>
+        <div class="isodesc" id="isodesc"></div>
+      </div>
+
+      <div class="panel" style="margin-top:30px">
+        <h3>Phage bank, ranked before anything is plated</h3>
+        <p class="hint">Ordered by the model's predicted probability of infection.</p>
+        <table class="bank">
+          <thead><tr><th></th><th>Phage</th><th colspan="2">Predicted</th><th class="r">Measured on agar</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="acts">
+          <button id="run">Replay the first 8 plates</button>
+          <button id="reset" class="quiet">Start over</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" id="says">
+        <h3>What it bought you</h3>
+        <p class="hint">Updates as results land.</p>
+        <div class="says" id="readout"></div>
+      </div>
+
+      <div class="refuse" id="noprint">
+        <h3>Demo — what the record refuses to do</h3>
+        <p>Every call in a PhageMark record carries the explicit rule that produced it. Strip the rule out and the record will not issue. This is the one field that is ours rather than the literature's.</p>
+        <button id="nocrit" aria-pressed="false">Try to issue it without the criterion</button>
+      </div>
+
+      <div class="acts" id="docacts">
+        <button id="pdf" class="ghost" disabled>Save record as PDF</button>
+        <button id="json" class="quiet" disabled>Show the JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="records">
+    <h3>The record</h3>
+    <p class="hint">Issued the moment the first result lands. This is what leaves the laboratory, and the only part of PhageMark another centre ever sees. Save as PDF prints it as a two-page A4 document.</p>
+    <div id="out"></div>
+    <pre id="raw"></pre>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Who pays for this</h2>
+  <p class="sub">Four buyers, in the order we would sell to them. The record is the product; the ranking is the reason the record gets filled in at all.</p>
+  <div class="buyers">
+    <div><div class="who">Beachhead</div><h3>Phage banks and biotechs filing dossiers</h3><p>They need the CMC paper trail whatever happens, and the cost of a rejected filing dwarfs the cost of the software. Highest willingness to pay, smallest number of logos to win.</p></div>
+    <div><div class="who">Where the work happens</div><h3>Phage therapy centres</h3><p>Eliava, Queen Astrid, IPATH, TAILΦR. They run the assays and assemble the magistral dossiers today, mostly in spreadsheets. They feel the pain first and refer us upstream.</p></div>
+    <div><div class="who">Volume, later</div><h3>Contract and reference labs</h3><p>They issue susceptibility reports to many clients at once, so a format clients can pool is worth money directly rather than as compliance.</p></div>
+    <div><div class="who">The long game</div><h3>Hospital clinical microbiology</h3><p>The largest market, and the slowest. Few hospital labs hold their own phage collections yet. This is where a standard ends up, not where it starts.</p></div>
+  </div>
+</div></section>
+
 <footer><div class="wrap">
-  <h4>What this is and is not</h4>
-  <p>A research prototype. It is not a diagnostic device and it is not validated for clinical use.
-     The field set follows the reporting recommendations in Fokas &amp; Vantarakis,
-     <i>Acta Microbiologica Hellenica</i> 71(4):49, 2026. Predictions come from models built with
-     GenoPHI (Noonan et al., <i>Nature Microbiology</i>, 2026) on published interaction matrices.</p>
-  <p>No study has established that an in vitro phage susceptibility measurement predicts clinical
-     response. Every report issued here says so on its face.</p>
+  <h4>What this is, and what it is not</h4>
+  <p>A research prototype. It is not a diagnostic device and it is not validated for clinical use. No study has established that an <i>in vitro</i> phage susceptibility measurement predicts clinical response — every record issued here says so on its face.</p>
+  <p>The report field set follows the reporting recommendations in Fokas &amp; Vantarakis, <i>Acta Microbiologica Hellenica</i> 71(4):49, 2026. The enforced <span class="ph">criterion</span> constraint is ours, not theirs. Predictions come from models built with GenoPHI (Noonan et al., <i>Nature Microbiology</i> 11(10):2778–2793, 2026) under leave-strain-out cross-validation on the published <i>E. coli</i> panel that ships with it. The model is trained on that 25-strain panel, not the full 402-strain compendium, whose proteomes are not distributed.</p>
 </div></footer>
 
 <script>
-/* ---- edit these ---- */
-const LAB_ID="CLEARING-DEMO-01", SPECIES="Escherichia coli", SOURCE="urine";
-const ASSAY={method:"EOP, double-agar overlay",moi:0.1,medium:"LB",temperature_c:37,incubation_h:18};
-const CRITERION="EOP \u2265 0.1 counted as susceptible";
-const MODEL={model_id:"genophi-protein-family",model_version:"demo",regime:"R2 \u2014 leave-strain-out"};
-const TOP_N=8, STEP_MS=300, CSV_PATH="data/select_features_model_predictions.csv";
+const DATA = {"model":{"auroc":0.891,"auprc":0.66,"base":0.1573,"pairs":572,"positives":90,"strains":25,"phage_count":25,"runs":10,"cutoff":"cutoff_3"},"strains":{"025010":{"n":24,"pos":8,"first_hit":1,"hits_top8":3,"p5":2,"exp_rand_top8":2.67,"exp_plates_random":2.8,"phages":[{"p":"55989_P2","c":0.897,"sd":0.0736,"t":1},{"p":"LF82_P8","c":0.6877,"sd":0.1243,"t":1},{"p":"AN17_P1","c":0.524,"sd":0.2617,"t":0},{"p":"536_P1","c":0.5044,"sd":0.066,"t":0},{"p":"AL505_Ev3","c":0.4989,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.4636,"sd":0.1483,"t":1},{"p":"BCH953_P5","c":0.3613,"sd":0.1354,"t":0},{"p":"LF7074_P2","c":0.3045,"sd":0.206,"t":0},{"p":"NRG_12A1B","c":0.2579,"sd":0.1869,"t":1},{"p":"LM08_P2","c":0.2485,"sd":0.2112,"t":1},{"p":"LF31_P1","c":0.2381,"sd":0.0843,"t":1},{"p":"427_P2","c":0.2034,"sd":0.0834,"t":0},{"p":"536_P6","c":0.2024,"sd":0.1733,"t":0},{"p":"LM02_P1","c":0.1702,"sd":0.0,"t":1},{"p":"AN24_P3","c":0.1647,"sd":0.0,"t":0},{"p":"536_P11","c":0.1568,"sd":0.0,"t":0},{"p":"LI10_P5","c":0.1437,"sd":0.0766,"t":1},{"p":"LM40_P3","c":0.1353,"sd":0.0537,"t":0},{"p":"BDX09_P1","c":0.1166,"sd":0.0,"t":0},{"p":"412_P5","c":0.1031,"sd":0.0,"t":0},{"p":"536_P12","c":0.0725,"sd":0.0366,"t":0},{"p":"411_P1","c":0.0625,"sd":0.0664,"t":0},{"p":"NAN33_P2","c":0.0493,"sd":0.0,"t":0},{"p":"411_P2","c":0.039,"sd":0.0,"t":0}]},"ATCC35469T":{"n":22,"pos":13,"first_hit":1,"hits_top8":5,"p5":4,"exp_rand_top8":4.73,"exp_plates_random":1.6,"phages":[{"p":"55989_P2","c":0.9574,"sd":0.0143,"t":1},{"p":"LF82_P8","c":0.8742,"sd":0.0,"t":1},{"p":"AL505_Ev3","c":0.8419,"sd":0.0,"t":1},{"p":"536_P6","c":0.7702,"sd":0.0,"t":0},{"p":"LM08_P2","c":0.6863,"sd":0.1664,"t":1},{"p":"LM02_P1","c":0.6817,"sd":0.1179,"t":1},{"p":"LM40_P3","c":0.6473,"sd":0.0,"t":0},{"p":"427_P2","c":0.605,"sd":0.0835,"t":0},{"p":"BCH953_P5","c":0.6014,"sd":0.045,"t":1},{"p":"LF31_P1","c":0.5488,"sd":0.1292,"t":0},{"p":"536_P1","c":0.5419,"sd":0.0899,"t":1},{"p":"BCH953_P3","c":0.4874,"sd":0.2218,"t":0},{"p":"LF7074_P2","c":0.4599,"sd":0.0236,"t":1},{"p":"411_P1","c":0.4519,"sd":0.0746,"t":0},{"p":"LI10_P5","c":0.4318,"sd":0.1093,"t":1},{"p":"412_P5","c":0.4273,"sd":0.0,"t":1},{"p":"AN24_P3","c":0.413,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.3872,"sd":0.0,"t":1},{"p":"536_P12","c":0.3616,"sd":0.0,"t":0},{"p":"411_P2","c":0.3447,"sd":0.3809,"t":0},{"p":"AN17_P1","c":0.2318,"sd":0.0,"t":1},{"p":"BDX09_P1","c":0.0823,"sd":0.0,"t":1}]},"B090":{"n":21,"pos":1,"first_hit":2,"hits_top8":1,"p5":1,"exp_rand_top8":0.38,"exp_plates_random":11.0,"phages":[{"p":"LF82_P8","c":0.5969,"sd":0.0,"t":0},{"p":"55989_P2","c":0.4514,"sd":0.252,"t":1},{"p":"536_P1","c":0.1759,"sd":0.1665,"t":0},{"p":"536_P6","c":0.175,"sd":0.049,"t":0},{"p":"427_P2","c":0.052,"sd":0.0061,"t":0},{"p":"BCH953_P5","c":0.0285,"sd":0.0258,"t":0},{"p":"536_P11","c":0.0259,"sd":0.001,"t":0},{"p":"LM40_P3","c":0.0255,"sd":0.0,"t":0},{"p":"LI10_P5","c":0.0245,"sd":0.0126,"t":0},{"p":"412_P5","c":0.0223,"sd":0.0079,"t":0},{"p":"LF82_P4","c":0.0156,"sd":0.0143,"t":0},{"p":"536_P12","c":0.0134,"sd":0.0052,"t":0},{"p":"BDX09_P1","c":0.0103,"sd":0.0023,"t":0},{"p":"BCH953_P3","c":0.0096,"sd":0.0009,"t":0},{"p":"NAN33_P2","c":0.0083,"sd":0.0108,"t":0},{"p":"LM08_P2","c":0.0082,"sd":0.0096,"t":0},{"p":"411_P2","c":0.0081,"sd":0.0043,"t":0},{"p":"AN17_P1","c":0.0052,"sd":0.0,"t":0},{"p":"NRG_12A1B","c":0.0043,"sd":0.0018,"t":0},{"p":"LM02_P1","c":0.0042,"sd":0.0052,"t":0},{"p":"411_P1","c":0.0022,"sd":0.0,"t":0}]},"B1147":{"n":24,"pos":1,"first_hit":1,"hits_top8":1,"p5":1,"exp_rand_top8":0.33,"exp_plates_random":12.5,"phages":[{"p":"55989_P2","c":0.2526,"sd":0.151,"t":1},{"p":"LF82_P8","c":0.1505,"sd":0.0,"t":0},{"p":"536_P6","c":0.1066,"sd":0.0,"t":0},{"p":"536_P1","c":0.0667,"sd":0.0,"t":0},{"p":"LF31_P1","c":0.0658,"sd":0.0,"t":0},{"p":"AL505_Ev3","c":0.0484,"sd":0.0,"t":0},{"p":"427_P2","c":0.0445,"sd":0.0211,"t":0},{"p":"AN17_P1","c":0.0375,"sd":0.0,"t":0},{"p":"412_P5","c":0.0353,"sd":0.0086,"t":0},{"p":"536_P11","c":0.0302,"sd":0.0,"t":0},{"p":"536_P12","c":0.03,"sd":0.0033,"t":0},{"p":"LF82_P4","c":0.0288,"sd":0.0,"t":0},{"p":"BCH953_P5","c":0.028,"sd":0.0,"t":0},{"p":"NAN33_P2","c":0.0247,"sd":0.0,"t":0},{"p":"LI10_P5","c":0.0213,"sd":0.0112,"t":0},{"p":"AN24_P3","c":0.021,"sd":0.0,"t":0},{"p":"411_P2","c":0.0156,"sd":0.0107,"t":0},{"p":"LM08_P2","c":0.0134,"sd":0.0,"t":0},{"p":"411_P1","c":0.0124,"sd":0.002,"t":0},{"p":"BDX09_P1","c":0.0116,"sd":0.0053,"t":0},{"p":"LM40_P3","c":0.0113,"sd":0.0079,"t":0},{"p":"LF7074_P2","c":0.0111,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.0087,"sd":0.0067,"t":0},{"p":"NRG_12A1B","c":0.0058,"sd":0.0003,"t":0}]},"B49":{"n":23,"pos":1,"first_hit":5,"hits_top8":1,"p5":1,"exp_rand_top8":0.35,"exp_plates_random":12.0,"phages":[{"p":"536_P6","c":0.1616,"sd":0.0999,"t":0},{"p":"AN17_P1","c":0.0776,"sd":0.0,"t":0},{"p":"BCH953_P5","c":0.0663,"sd":0.0,"t":0},{"p":"55989_P2","c":0.0658,"sd":0.0414,"t":0},{"p":"427_P2","c":0.0569,"sd":0.0389,"t":1},{"p":"AL505_Ev3","c":0.0528,"sd":0.0,"t":0},{"p":"536_P12","c":0.0479,"sd":0.0265,"t":0},{"p":"LF31_P1","c":0.0419,"sd":0.0,"t":0},{"p":"LF82_P8","c":0.0386,"sd":0.0308,"t":0},{"p":"LF82_P4","c":0.0384,"sd":0.0151,"t":0},{"p":"536_P1","c":0.0369,"sd":0.0304,"t":0},{"p":"536_P11","c":0.0318,"sd":0.0,"t":0},{"p":"412_P5","c":0.0272,"sd":0.0,"t":0},{"p":"411_P1","c":0.0262,"sd":0.004,"t":0},{"p":"411_P2","c":0.0198,"sd":0.0,"t":0},{"p":"LM08_P2","c":0.0166,"sd":0.0,"t":0},{"p":"AN24_P3","c":0.0146,"sd":0.0104,"t":0},{"p":"BDX09_P1","c":0.0142,"sd":0.0033,"t":0},{"p":"NRG_12A1B","c":0.0133,"sd":0.0081,"t":0},{"p":"NAN33_P2","c":0.0117,"sd":0.0,"t":0},{"p":"LM40_P3","c":0.0096,"sd":0.0,"t":0},{"p":"LF7074_P2","c":0.0092,"sd":0.0043,"t":0},{"p":"LM02_P1","c":0.0023,"sd":0.0,"t":0}]},"B992":{"n":24,"pos":2,"first_hit":1,"hits_top8":2,"p5":1,"exp_rand_top8":0.67,"exp_plates_random":8.3,"phages":[{"p":"55989_P2","c":0.4579,"sd":0.2619,"t":1},{"p":"LF82_P8","c":0.4012,"sd":0.2767,"t":0},{"p":"536_P6","c":0.1345,"sd":0.0997,"t":0},{"p":"AL505_Ev3","c":0.055,"sd":0.0136,"t":0},{"p":"BCH953_P5","c":0.0523,"sd":0.0,"t":0},{"p":"536_P1","c":0.0427,"sd":0.0185,"t":1},{"p":"LI10_P5","c":0.0291,"sd":0.0119,"t":0},{"p":"427_P2","c":0.0272,"sd":0.0161,"t":0},{"p":"AN17_P1","c":0.0171,"sd":0.0064,"t":0},{"p":"536_P12","c":0.0154,"sd":0.0,"t":0},{"p":"411_P1","c":0.0104,"sd":0.0,"t":0},{"p":"LF31_P1","c":0.0098,"sd":0.0054,"t":0},{"p":"BDX09_P1","c":0.0096,"sd":0.0,"t":0},{"p":"536_P11","c":0.0092,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.0084,"sd":0.0068,"t":0},{"p":"LM02_P1","c":0.0083,"sd":0.0065,"t":0},{"p":"LM08_P2","c":0.0064,"sd":0.0063,"t":0},{"p":"LM40_P3","c":0.0061,"sd":0.0031,"t":0},{"p":"BCH953_P3","c":0.0057,"sd":0.0,"t":0},{"p":"411_P2","c":0.0056,"sd":0.0009,"t":0},{"p":"412_P5","c":0.0048,"sd":0.0,"t":0},{"p":"NRG_12A1B","c":0.0045,"sd":0.003,"t":0},{"p":"LF7074_P2","c":0.0044,"sd":0.0053,"t":0},{"p":"NAN33_P2","c":0.0032,"sd":0.0,"t":0}]},"E1492":{"n":23,"pos":2,"first_hit":1,"hits_top8":2,"p5":1,"exp_rand_top8":0.7,"exp_plates_random":8.0,"phages":[{"p":"55989_P2","c":0.7811,"sd":0.0,"t":1},{"p":"LF82_P8","c":0.773,"sd":0.0,"t":0},{"p":"536_P1","c":0.2151,"sd":0.1437,"t":0},{"p":"LF82_P4","c":0.126,"sd":0.0378,"t":0},{"p":"LF31_P1","c":0.0847,"sd":0.0448,"t":0},{"p":"AL505_Ev3","c":0.0812,"sd":0.037,"t":1},{"p":"BCH953_P5","c":0.0761,"sd":0.0125,"t":0},{"p":"412_P5","c":0.0641,"sd":0.009,"t":0},{"p":"AN17_P1","c":0.0619,"sd":0.0469,"t":0},{"p":"LM08_P2","c":0.0475,"sd":0.0,"t":0},{"p":"536_P11","c":0.0453,"sd":0.0228,"t":0},{"p":"NAN33_P2","c":0.0441,"sd":0.0,"t":0},{"p":"LM40_P3","c":0.0431,"sd":0.031,"t":0},{"p":"LM02_P1","c":0.0377,"sd":0.0,"t":0},{"p":"411_P1","c":0.034,"sd":0.0029,"t":0},{"p":"411_P2","c":0.0329,"sd":0.0,"t":0},{"p":"BCH953_P3","c":0.0305,"sd":0.0085,"t":0},{"p":"BDX09_P1","c":0.03,"sd":0.0062,"t":0},{"p":"NRG_12A1B","c":0.0275,"sd":0.0149,"t":0},{"p":"LF7074_P2","c":0.0269,"sd":0.0052,"t":0},{"p":"AN24_P3","c":0.0265,"sd":0.0093,"t":0},{"p":"536_P12","c":0.021,"sd":0.0062,"t":0},{"p":"427_P2","c":0.0121,"sd":0.0,"t":0}]},"E2052":{"n":24,"pos":1,"first_hit":1,"hits_top8":1,"p5":1,"exp_rand_top8":0.33,"exp_plates_random":12.5,"phages":[{"p":"55989_P2","c":0.4753,"sd":0.1189,"t":1},{"p":"LF82_P8","c":0.1942,"sd":0.0966,"t":0},{"p":"536_P6","c":0.0811,"sd":0.0245,"t":0},{"p":"427_P2","c":0.0373,"sd":0.0,"t":0},{"p":"AL505_Ev3","c":0.0281,"sd":0.0189,"t":0},{"p":"BCH953_P5","c":0.0264,"sd":0.0184,"t":0},{"p":"LI10_P5","c":0.0262,"sd":0.0109,"t":0},{"p":"536_P1","c":0.0187,"sd":0.0,"t":0},{"p":"536_P12","c":0.0133,"sd":0.0038,"t":0},{"p":"536_P11","c":0.0127,"sd":0.0059,"t":0},{"p":"LF31_P1","c":0.0119,"sd":0.0054,"t":0},{"p":"NRG_12A1B","c":0.0101,"sd":0.0,"t":0},{"p":"BCH953_P3","c":0.0092,"sd":0.0,"t":0},{"p":"BDX09_P1","c":0.0081,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.0079,"sd":0.0,"t":0},{"p":"AN17_P1","c":0.007,"sd":0.0,"t":0},{"p":"411_P2","c":0.0068,"sd":0.0056,"t":0},{"p":"LM40_P3","c":0.0058,"sd":0.0029,"t":0},{"p":"NAN33_P2","c":0.0044,"sd":0.0,"t":0},{"p":"AN24_P3","c":0.0029,"sd":0.0034,"t":0},{"p":"LM02_P1","c":0.0027,"sd":0.0006,"t":0},{"p":"412_P5","c":0.0026,"sd":0.0,"t":0},{"p":"LF7074_P2","c":0.002,"sd":0.0,"t":0},{"p":"LM08_P2","c":0.0016,"sd":0.0008,"t":0}]},"E234869":{"n":20,"pos":4,"first_hit":2,"hits_top8":3,"p5":2,"exp_rand_top8":1.6,"exp_plates_random":4.2,"phages":[{"p":"LF82_P4","c":0.4334,"sd":0.274,"t":0},{"p":"AN17_P1","c":0.2409,"sd":0.0952,"t":1},{"p":"427_P2","c":0.1547,"sd":0.085,"t":1},{"p":"536_P1","c":0.148,"sd":0.0,"t":0},{"p":"536_P6","c":0.1154,"sd":0.0114,"t":0},{"p":"55989_P2","c":0.1065,"sd":0.0,"t":0},{"p":"536_P11","c":0.1048,"sd":0.038,"t":0},{"p":"BCH953_P5","c":0.0772,"sd":0.0087,"t":1},{"p":"AL505_Ev3","c":0.0689,"sd":0.0041,"t":1},{"p":"NAN33_P2","c":0.0622,"sd":0.03,"t":0},{"p":"LM40_P3","c":0.0614,"sd":0.0254,"t":0},{"p":"411_P2","c":0.0588,"sd":0.0199,"t":0},{"p":"411_P1","c":0.0539,"sd":0.013,"t":0},{"p":"LM08_P2","c":0.0444,"sd":0.0056,"t":0},{"p":"AN24_P3","c":0.0311,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.0307,"sd":0.0098,"t":0},{"p":"536_P12","c":0.0288,"sd":0.0136,"t":0},{"p":"BDX09_P1","c":0.0246,"sd":0.0031,"t":0},{"p":"BCH953_P3","c":0.0169,"sd":0.0,"t":0},{"p":"LF7074_P2","c":0.0101,"sd":0.0033,"t":0}]},"ECOR37":{"n":25,"pos":4,"first_hit":1,"hits_top8":4,"p5":3,"exp_rand_top8":1.28,"exp_plates_random":5.2,"phages":[{"p":"55989_P2","c":0.9448,"sd":0.0414,"t":1},{"p":"LF82_P8","c":0.8372,"sd":0.0814,"t":1},{"p":"AL505_Ev3","c":0.3294,"sd":0.1459,"t":1},{"p":"536_P6","c":0.2726,"sd":0.0,"t":0},{"p":"BCH953_P5","c":0.2506,"sd":0.1013,"t":0},{"p":"536_P1","c":0.2052,"sd":0.1461,"t":1},{"p":"AN17_P1","c":0.1525,"sd":0.0,"t":0},{"p":"427_P2","c":0.145,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.1361,"sd":0.086,"t":0},{"p":"LF31_P1","c":0.1265,"sd":0.0,"t":0},{"p":"LM40_P3","c":0.0629,"sd":0.0518,"t":0},{"p":"LM08_P2","c":0.0563,"sd":0.0011,"t":0},{"p":"LI10_P5","c":0.0547,"sd":0.0229,"t":0},{"p":"536_P11","c":0.0479,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.0442,"sd":0.0161,"t":0},{"p":"412_P5","c":0.0425,"sd":0.024,"t":0},{"p":"NRG_12A1B","c":0.0379,"sd":0.0097,"t":0},{"p":"411_P2","c":0.0327,"sd":0.0213,"t":0},{"p":"411_P1","c":0.0192,"sd":0.0084,"t":0},{"p":"536_P12","c":0.016,"sd":0.0,"t":0},{"p":"NAN33_P2","c":0.0158,"sd":0.0,"t":0},{"p":"LF7074_P2","c":0.0142,"sd":0.0,"t":0},{"p":"BDX09_P1","c":0.0142,"sd":0.0067,"t":0},{"p":"BCH953_P3","c":0.0125,"sd":0.0,"t":0},{"p":"AN24_P3","c":0.0099,"sd":0.0052,"t":0}]},"ECOR38":{"n":24,"pos":2,"first_hit":9,"hits_top8":0,"p5":0,"exp_rand_top8":0.67,"exp_plates_random":8.3,"phages":[{"p":"427_P2","c":0.5585,"sd":0.1432,"t":0},{"p":"AN17_P1","c":0.3923,"sd":0.0218,"t":0},{"p":"LF82_P8","c":0.2242,"sd":0.0435,"t":0},{"p":"BCH953_P5","c":0.1837,"sd":0.0576,"t":0},{"p":"AL505_Ev3","c":0.1831,"sd":0.0,"t":0},{"p":"55989_P2","c":0.1651,"sd":0.0749,"t":0},{"p":"536_P1","c":0.1535,"sd":0.0,"t":0},{"p":"536_P6","c":0.1451,"sd":0.0827,"t":0},{"p":"LF82_P4","c":0.1409,"sd":0.0,"t":1},{"p":"LF31_P1","c":0.1142,"sd":0.0409,"t":1},{"p":"536_P11","c":0.1025,"sd":0.0153,"t":0},{"p":"LM40_P3","c":0.0889,"sd":0.0319,"t":0},{"p":"412_P5","c":0.0849,"sd":0.0,"t":0},{"p":"NAN33_P2","c":0.0602,"sd":0.0278,"t":0},{"p":"411_P2","c":0.0601,"sd":0.0144,"t":0},{"p":"411_P1","c":0.047,"sd":0.0145,"t":0},{"p":"BCH953_P3","c":0.0426,"sd":0.0,"t":0},{"p":"NRG_12A1B","c":0.0357,"sd":0.0178,"t":0},{"p":"AN24_P3","c":0.0335,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.0295,"sd":0.0,"t":0},{"p":"LF7074_P2","c":0.0285,"sd":0.0101,"t":0},{"p":"BDX09_P1","c":0.0265,"sd":0.0117,"t":0},{"p":"536_P12","c":0.0223,"sd":0.0,"t":0},{"p":"LM08_P2","c":0.008,"sd":0.0,"t":0}]},"ECOR48":{"n":23,"pos":7,"first_hit":1,"hits_top8":5,"p5":5,"exp_rand_top8":2.43,"exp_plates_random":3.0,"phages":[{"p":"55989_P2","c":0.9546,"sd":0.0421,"t":1},{"p":"LF82_P8","c":0.8689,"sd":0.0855,"t":1},{"p":"536_P1","c":0.6327,"sd":0.143,"t":1},{"p":"BCH953_P5","c":0.6276,"sd":0.0793,"t":1},{"p":"LF31_P1","c":0.6034,"sd":0.1297,"t":1},{"p":"AL505_Ev3","c":0.5413,"sd":0.077,"t":0},{"p":"LI10_P5","c":0.4983,"sd":0.186,"t":0},{"p":"412_P5","c":0.4024,"sd":0.0645,"t":0},{"p":"536_P6","c":0.4024,"sd":0.0656,"t":1},{"p":"NAN33_P2","c":0.295,"sd":0.0,"t":0},{"p":"536_P11","c":0.2617,"sd":0.0252,"t":0},{"p":"NRG_12A1B","c":0.17,"sd":0.0574,"t":0},{"p":"AN17_P1","c":0.166,"sd":0.0,"t":1},{"p":"AN24_P3","c":0.1429,"sd":0.0491,"t":0},{"p":"BCH953_P3","c":0.1128,"sd":0.0307,"t":0},{"p":"LF7074_P2","c":0.1053,"sd":0.0063,"t":0},{"p":"411_P1","c":0.1001,"sd":0.0,"t":0},{"p":"LM40_P3","c":0.0989,"sd":0.0272,"t":0},{"p":"411_P2","c":0.097,"sd":0.0282,"t":0},{"p":"LM02_P1","c":0.0662,"sd":0.0,"t":0},{"p":"BDX09_P1","c":0.0608,"sd":0.0,"t":0},{"p":"536_P12","c":0.058,"sd":0.0,"t":0},{"p":"LM08_P2","c":0.0307,"sd":0.0,"t":0}]},"ECOR49":{"n":24,"pos":4,"first_hit":2,"hits_top8":1,"p5":1,"exp_rand_top8":1.33,"exp_plates_random":5.0,"phages":[{"p":"427_P2","c":0.5638,"sd":0.1766,"t":0},{"p":"LF82_P4","c":0.3227,"sd":0.0694,"t":1},{"p":"AL505_Ev3","c":0.2326,"sd":0.1683,"t":0},{"p":"536_P1","c":0.2299,"sd":0.0763,"t":0},{"p":"BCH953_P5","c":0.1749,"sd":0.0834,"t":0},{"p":"55989_P2","c":0.1709,"sd":0.0,"t":0},{"p":"536_P6","c":0.151,"sd":0.0506,"t":0},{"p":"536_P11","c":0.1384,"sd":0.0,"t":0},{"p":"LM40_P3","c":0.1334,"sd":0.0,"t":0},{"p":"LI10_P5","c":0.1183,"sd":0.0,"t":1},{"p":"411_P2","c":0.0967,"sd":0.0109,"t":0},{"p":"NAN33_P2","c":0.0931,"sd":0.0162,"t":0},{"p":"AN17_P1","c":0.0913,"sd":0.0,"t":1},{"p":"412_P5","c":0.083,"sd":0.0213,"t":0},{"p":"536_P12","c":0.0751,"sd":0.0105,"t":0},{"p":"411_P1","c":0.07,"sd":0.021,"t":0},{"p":"LF31_P1","c":0.063,"sd":0.0,"t":1},{"p":"NRG_12A1B","c":0.0548,"sd":0.0312,"t":0},{"p":"BDX09_P1","c":0.0537,"sd":0.0222,"t":0},{"p":"LM02_P1","c":0.0449,"sd":0.0065,"t":0},{"p":"AN24_P3","c":0.0388,"sd":0.0188,"t":0},{"p":"BCH953_P3","c":0.0307,"sd":0.0,"t":0},{"p":"LF7074_P2","c":0.0288,"sd":0.0009,"t":0},{"p":"LM08_P2","c":0.0187,"sd":0.0,"t":0}]},"H10010034SM":{"n":20,"pos":2,"first_hit":1,"hits_top8":2,"p5":2,"exp_rand_top8":0.8,"exp_plates_random":7.0,"phages":[{"p":"55989_P2","c":0.544,"sd":0.0,"t":1},{"p":"LF82_P8","c":0.3161,"sd":0.0631,"t":1},{"p":"LF31_P1","c":0.126,"sd":0.0668,"t":0},{"p":"536_P1","c":0.1034,"sd":0.0237,"t":0},{"p":"AN17_P1","c":0.0863,"sd":0.0588,"t":0},{"p":"536_P6","c":0.0756,"sd":0.0398,"t":0},{"p":"427_P2","c":0.0739,"sd":0.0227,"t":0},{"p":"LI10_P5","c":0.0643,"sd":0.0332,"t":0},{"p":"412_P5","c":0.0496,"sd":0.0137,"t":0},{"p":"LM40_P3","c":0.0351,"sd":0.0223,"t":0},{"p":"536_P11","c":0.0316,"sd":0.0138,"t":0},{"p":"NRG_12A1B","c":0.0294,"sd":0.0013,"t":0},{"p":"LM02_P1","c":0.0252,"sd":0.0215,"t":0},{"p":"LF7074_P2","c":0.0224,"sd":0.0033,"t":0},{"p":"LM08_P2","c":0.0183,"sd":0.0088,"t":0},{"p":"BCH953_P3","c":0.017,"sd":0.0103,"t":0},{"p":"411_P1","c":0.0145,"sd":0.0046,"t":0},{"p":"536_P12","c":0.0125,"sd":0.003,"t":0},{"p":"NAN33_P2","c":0.0114,"sd":0.0,"t":0},{"p":"BDX09_P1","c":0.0112,"sd":0.0096,"t":0}]},"IAI20":{"n":23,"pos":5,"first_hit":1,"hits_top8":4,"p5":4,"exp_rand_top8":1.74,"exp_plates_random":4.0,"phages":[{"p":"55989_P2","c":0.9685,"sd":0.0138,"t":1},{"p":"536_P6","c":0.4957,"sd":0.374,"t":1},{"p":"AL505_Ev3","c":0.362,"sd":0.1503,"t":1},{"p":"BCH953_P5","c":0.3222,"sd":0.1439,"t":0},{"p":"536_P1","c":0.2776,"sd":0.1317,"t":1},{"p":"536_P11","c":0.1045,"sd":0.0,"t":0},{"p":"412_P5","c":0.1043,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.0955,"sd":0.0518,"t":0},{"p":"NAN33_P2","c":0.0893,"sd":0.018,"t":0},{"p":"LI10_P5","c":0.0777,"sd":0.0305,"t":0},{"p":"LF31_P1","c":0.0776,"sd":0.0204,"t":0},{"p":"NRG_12A1B","c":0.0688,"sd":0.0,"t":0},{"p":"LM08_P2","c":0.0512,"sd":0.0218,"t":0},{"p":"LM02_P1","c":0.0493,"sd":0.0165,"t":0},{"p":"536_P12","c":0.0385,"sd":0.0001,"t":0},{"p":"427_P2","c":0.0362,"sd":0.0216,"t":1},{"p":"411_P1","c":0.0351,"sd":0.014,"t":0},{"p":"AN24_P3","c":0.0335,"sd":0.0129,"t":0},{"p":"LF7074_P2","c":0.0296,"sd":0.0164,"t":0},{"p":"BDX09_P1","c":0.0295,"sd":0.0053,"t":0},{"p":"LM40_P3","c":0.0282,"sd":0.0002,"t":0},{"p":"BCH953_P3","c":0.0267,"sd":0.0228,"t":0},{"p":"411_P2","c":0.0196,"sd":0.0,"t":0}]},"IAI32":{"n":22,"pos":3,"first_hit":1,"hits_top8":3,"p5":3,"exp_rand_top8":1.09,"exp_plates_random":5.8,"phages":[{"p":"55989_P2","c":0.9265,"sd":0.0,"t":1},{"p":"LF82_P8","c":0.5401,"sd":0.0,"t":1},{"p":"536_P6","c":0.3457,"sd":0.1867,"t":1},{"p":"AL505_Ev3","c":0.3284,"sd":0.1197,"t":0},{"p":"BCH953_P5","c":0.2096,"sd":0.0756,"t":0},{"p":"AN17_P1","c":0.1479,"sd":0.0549,"t":0},{"p":"412_P5","c":0.0783,"sd":0.0512,"t":0},{"p":"LI10_P5","c":0.0628,"sd":0.0068,"t":0},{"p":"536_P11","c":0.0502,"sd":0.0162,"t":0},{"p":"NRG_12A1B","c":0.0474,"sd":0.0113,"t":0},{"p":"LF82_P4","c":0.0463,"sd":0.0,"t":0},{"p":"LF31_P1","c":0.0351,"sd":0.0,"t":0},{"p":"AN24_P3","c":0.0346,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.0318,"sd":0.019,"t":0},{"p":"536_P12","c":0.0303,"sd":0.0,"t":0},{"p":"NAN33_P2","c":0.0293,"sd":0.015,"t":0},{"p":"411_P1","c":0.0268,"sd":0.0,"t":0},{"p":"BDX09_P1","c":0.0262,"sd":0.0009,"t":0},{"p":"411_P2","c":0.0217,"sd":0.0172,"t":0},{"p":"BCH953_P3","c":0.0208,"sd":0.0188,"t":0},{"p":"LF7074_P2","c":0.0156,"sd":0.0118,"t":0},{"p":"LM08_P2","c":0.0152,"sd":0.0098,"t":0}]},"M863":{"n":24,"pos":7,"first_hit":1,"hits_top8":5,"p5":5,"exp_rand_top8":2.33,"exp_plates_random":3.1,"phages":[{"p":"55989_P2","c":0.9644,"sd":0.0095,"t":1},{"p":"LF82_P8","c":0.8759,"sd":0.0,"t":1},{"p":"536_P6","c":0.6128,"sd":0.0,"t":1},{"p":"536_P1","c":0.4259,"sd":0.1603,"t":1},{"p":"BCH953_P5","c":0.3464,"sd":0.1433,"t":1},{"p":"AL505_Ev3","c":0.3313,"sd":0.0,"t":0},{"p":"AN17_P1","c":0.1822,"sd":0.0255,"t":0},{"p":"427_P2","c":0.1786,"sd":0.0279,"t":0},{"p":"LF82_P4","c":0.1162,"sd":0.0166,"t":0},{"p":"NAN33_P2","c":0.1008,"sd":0.0,"t":0},{"p":"LF31_P1","c":0.0766,"sd":0.0,"t":0},{"p":"412_P5","c":0.0717,"sd":0.0024,"t":1},{"p":"411_P1","c":0.0692,"sd":0.0,"t":0},{"p":"536_P11","c":0.0683,"sd":0.0166,"t":1},{"p":"NRG_12A1B","c":0.0629,"sd":0.0106,"t":0},{"p":"LM40_P3","c":0.0524,"sd":0.0185,"t":0},{"p":"536_P12","c":0.0518,"sd":0.0021,"t":0},{"p":"AN24_P3","c":0.0433,"sd":0.0213,"t":0},{"p":"411_P2","c":0.0403,"sd":0.0166,"t":0},{"p":"BDX09_P1","c":0.0392,"sd":0.0062,"t":0},{"p":"LF7074_P2","c":0.0302,"sd":0.0,"t":0},{"p":"BCH953_P3","c":0.0266,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.0245,"sd":0.0128,"t":0},{"p":"LM08_P2","c":0.0153,"sd":0.0002,"t":0}]},"NILS18":{"n":23,"pos":7,"first_hit":1,"hits_top8":5,"p5":4,"exp_rand_top8":2.43,"exp_plates_random":3.0,"phages":[{"p":"55989_P2","c":0.7183,"sd":0.1715,"t":1},{"p":"LF82_P8","c":0.633,"sd":0.1338,"t":1},{"p":"427_P2","c":0.5277,"sd":0.395,"t":0},{"p":"AL505_Ev3","c":0.5215,"sd":0.2661,"t":1},{"p":"536_P1","c":0.4552,"sd":0.0,"t":1},{"p":"BCH953_P5","c":0.4377,"sd":0.1875,"t":0},{"p":"AN17_P1","c":0.3224,"sd":0.3009,"t":1},{"p":"LI10_P5","c":0.3025,"sd":0.0436,"t":0},{"p":"536_P6","c":0.2166,"sd":0.1299,"t":1},{"p":"LF31_P1","c":0.1704,"sd":0.0429,"t":0},{"p":"NAN33_P2","c":0.1448,"sd":0.0,"t":0},{"p":"BDX09_P1","c":0.1308,"sd":0.0355,"t":0},{"p":"LM02_P1","c":0.1193,"sd":0.0064,"t":0},{"p":"412_P5","c":0.1008,"sd":0.0,"t":0},{"p":"536_P12","c":0.0921,"sd":0.0181,"t":0},{"p":"411_P1","c":0.0832,"sd":0.0908,"t":0},{"p":"LM08_P2","c":0.0757,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.0697,"sd":0.0,"t":0},{"p":"LM40_P3","c":0.0606,"sd":0.0302,"t":0},{"p":"NRG_12A1B","c":0.0464,"sd":0.0154,"t":0},{"p":"BCH953_P3","c":0.0462,"sd":0.0339,"t":0},{"p":"411_P2","c":0.0305,"sd":0.02,"t":1},{"p":"LF7074_P2","c":0.0262,"sd":0.0,"t":0}]},"NILS24":{"n":22,"pos":0,"first_hit":null,"hits_top8":0,"p5":0,"exp_rand_top8":0.0,"exp_plates_random":null,"phages":[{"p":"536_P6","c":0.2278,"sd":0.1064,"t":0},{"p":"LI10_P5","c":0.189,"sd":0.0776,"t":0},{"p":"AN17_P1","c":0.1228,"sd":0.0272,"t":0},{"p":"536_P1","c":0.0732,"sd":0.0337,"t":0},{"p":"LF31_P1","c":0.0654,"sd":0.0311,"t":0},{"p":"BCH953_P5","c":0.0632,"sd":0.0066,"t":0},{"p":"536_P11","c":0.0499,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.0441,"sd":0.0,"t":0},{"p":"AL505_Ev3","c":0.0427,"sd":0.0271,"t":0},{"p":"412_P5","c":0.0394,"sd":0.0165,"t":0},{"p":"536_P12","c":0.0308,"sd":0.024,"t":0},{"p":"55989_P2","c":0.0277,"sd":0.005,"t":0},{"p":"BDX09_P1","c":0.0249,"sd":0.0,"t":0},{"p":"LM40_P3","c":0.0206,"sd":0.0,"t":0},{"p":"411_P2","c":0.0187,"sd":0.0088,"t":0},{"p":"AN24_P3","c":0.0186,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.018,"sd":0.0,"t":0},{"p":"411_P1","c":0.0167,"sd":0.002,"t":0},{"p":"NAN33_P2","c":0.0129,"sd":0.0041,"t":0},{"p":"BCH953_P3","c":0.0103,"sd":0.0081,"t":0},{"p":"LF7074_P2","c":0.0072,"sd":0.0051,"t":0},{"p":"NRG_12A1B","c":0.0057,"sd":0.0,"t":0}]},"NILS25":{"n":23,"pos":4,"first_hit":4,"hits_top8":2,"p5":1,"exp_rand_top8":1.39,"exp_plates_random":4.8,"phages":[{"p":"55989_P2","c":0.634,"sd":0.1126,"t":0},{"p":"536_P6","c":0.4563,"sd":0.1788,"t":0},{"p":"536_P1","c":0.4062,"sd":0.2024,"t":0},{"p":"LF82_P8","c":0.3978,"sd":0.3036,"t":1},{"p":"LF82_P4","c":0.3757,"sd":0.056,"t":0},{"p":"AN17_P1","c":0.3527,"sd":0.0618,"t":0},{"p":"BCH953_P5","c":0.352,"sd":0.1188,"t":0},{"p":"AL505_Ev3","c":0.2797,"sd":0.0541,"t":1},{"p":"412_P5","c":0.1777,"sd":0.0814,"t":0},{"p":"LF31_P1","c":0.1758,"sd":0.0103,"t":0},{"p":"536_P11","c":0.1754,"sd":0.051,"t":0},{"p":"LI10_P5","c":0.1212,"sd":0.0295,"t":1},{"p":"NAN33_P2","c":0.1103,"sd":0.0492,"t":0},{"p":"BCH953_P3","c":0.0936,"sd":0.0254,"t":0},{"p":"536_P12","c":0.0848,"sd":0.0,"t":0},{"p":"AN24_P3","c":0.0776,"sd":0.0,"t":0},{"p":"411_P2","c":0.0762,"sd":0.0296,"t":0},{"p":"BDX09_P1","c":0.0698,"sd":0.0282,"t":0},{"p":"411_P1","c":0.0673,"sd":0.022,"t":0},{"p":"LM02_P1","c":0.0546,"sd":0.0018,"t":0},{"p":"LM40_P3","c":0.0528,"sd":0.027,"t":1},{"p":"LF7074_P2","c":0.047,"sd":0.0,"t":0},{"p":"LM08_P2","c":0.0283,"sd":0.0036,"t":0}]},"NILS68":{"n":21,"pos":9,"first_hit":1,"hits_top8":6,"p5":5,"exp_rand_top8":3.43,"exp_plates_random":2.2,"phages":[{"p":"55989_P2","c":0.9565,"sd":0.0203,"t":1},{"p":"LF82_P8","c":0.9446,"sd":0.0252,"t":1},{"p":"536_P6","c":0.6381,"sd":0.1392,"t":1},{"p":"BCH953_P5","c":0.6342,"sd":0.0778,"t":1},{"p":"536_P1","c":0.5379,"sd":0.0,"t":1},{"p":"427_P2","c":0.5128,"sd":0.0,"t":0},{"p":"AL505_Ev3","c":0.4679,"sd":0.1413,"t":1},{"p":"LI10_P5","c":0.3849,"sd":0.0889,"t":0},{"p":"536_P11","c":0.3624,"sd":0.0,"t":1},{"p":"AN17_P1","c":0.3535,"sd":0.1187,"t":1},{"p":"412_P5","c":0.3095,"sd":0.0959,"t":1},{"p":"LM40_P3","c":0.2146,"sd":0.0,"t":0},{"p":"AN24_P3","c":0.1668,"sd":0.0,"t":0},{"p":"BCH953_P3","c":0.1596,"sd":0.0387,"t":0},{"p":"NRG_12A1B","c":0.1582,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.1315,"sd":0.0387,"t":0},{"p":"411_P2","c":0.111,"sd":0.0,"t":0},{"p":"LF7074_P2","c":0.0896,"sd":0.0351,"t":0},{"p":"536_P12","c":0.0773,"sd":0.0095,"t":0},{"p":"BDX09_P1","c":0.0644,"sd":0.0125,"t":0},{"p":"LM08_P2","c":0.0611,"sd":0.0229,"t":0}]},"ROAR019":{"n":21,"pos":1,"first_hit":16,"hits_top8":0,"p5":0,"exp_rand_top8":0.38,"exp_plates_random":11.0,"phages":[{"p":"427_P2","c":0.179,"sd":0.0,"t":0},{"p":"55989_P2","c":0.1513,"sd":0.0873,"t":0},{"p":"AL505_Ev3","c":0.1503,"sd":0.0,"t":0},{"p":"LI10_P5","c":0.1299,"sd":0.0,"t":0},{"p":"LF31_P1","c":0.1278,"sd":0.0,"t":0},{"p":"BCH953_P5","c":0.1016,"sd":0.0354,"t":0},{"p":"LF82_P8","c":0.0967,"sd":0.0477,"t":0},{"p":"536_P11","c":0.0671,"sd":0.0171,"t":0},{"p":"LF82_P4","c":0.0587,"sd":0.0008,"t":0},{"p":"411_P1","c":0.055,"sd":0.0182,"t":0},{"p":"411_P2","c":0.0451,"sd":0.0234,"t":0},{"p":"412_P5","c":0.0425,"sd":0.0,"t":0},{"p":"NAN33_P2","c":0.0404,"sd":0.0084,"t":0},{"p":"LM40_P3","c":0.037,"sd":0.0135,"t":0},{"p":"BDX09_P1","c":0.0298,"sd":0.0052,"t":0},{"p":"536_P12","c":0.0219,"sd":0.0,"t":1},{"p":"NRG_12A1B","c":0.0159,"sd":0.0053,"t":0},{"p":"BCH953_P3","c":0.0157,"sd":0.0077,"t":0},{"p":"LM02_P1","c":0.0143,"sd":0.0153,"t":0},{"p":"LM08_P2","c":0.014,"sd":0.0076,"t":0},{"p":"AN24_P3","c":0.0125,"sd":0.0,"t":0}]},"ROAR116":{"n":24,"pos":2,"first_hit":1,"hits_top8":2,"p5":2,"exp_rand_top8":0.67,"exp_plates_random":8.3,"phages":[{"p":"55989_P2","c":0.8267,"sd":0.1213,"t":1},{"p":"536_P1","c":0.5733,"sd":0.0343,"t":0},{"p":"LF82_P8","c":0.5045,"sd":0.1226,"t":1},{"p":"BCH953_P5","c":0.1818,"sd":0.0,"t":0},{"p":"412_P5","c":0.1512,"sd":0.0,"t":0},{"p":"AL505_Ev3","c":0.1465,"sd":0.0506,"t":0},{"p":"536_P11","c":0.0862,"sd":0.0,"t":0},{"p":"AN17_P1","c":0.065,"sd":0.027,"t":0},{"p":"LI10_P5","c":0.0443,"sd":0.0,"t":0},{"p":"427_P2","c":0.0439,"sd":0.0047,"t":0},{"p":"LF82_P4","c":0.0417,"sd":0.0,"t":0},{"p":"LF31_P1","c":0.0308,"sd":0.0093,"t":0},{"p":"LM40_P3","c":0.0294,"sd":0.0004,"t":0},{"p":"BCH953_P3","c":0.0286,"sd":0.0,"t":0},{"p":"536_P12","c":0.0239,"sd":0.0,"t":0},{"p":"AN24_P3","c":0.0224,"sd":0.015,"t":0},{"p":"LM08_P2","c":0.0201,"sd":0.0111,"t":0},{"p":"LM02_P1","c":0.0181,"sd":0.0117,"t":0},{"p":"NAN33_P2","c":0.0171,"sd":0.0038,"t":0},{"p":"411_P1","c":0.0163,"sd":0.0,"t":0},{"p":"LF7074_P2","c":0.0154,"sd":0.0136,"t":0},{"p":"411_P2","c":0.0139,"sd":0.0084,"t":0},{"p":"NRG_12A1B","c":0.0123,"sd":0.0083,"t":0},{"p":"BDX09_P1","c":0.0113,"sd":0.0002,"t":0}]},"ROAR220":{"n":24,"pos":0,"first_hit":null,"hits_top8":0,"p5":0,"exp_rand_top8":0.0,"exp_plates_random":null,"phages":[{"p":"55989_P2","c":0.448,"sd":0.3351,"t":0},{"p":"LF82_P8","c":0.1176,"sd":0.0135,"t":0},{"p":"536_P6","c":0.0517,"sd":0.0308,"t":0},{"p":"LI10_P5","c":0.0509,"sd":0.0,"t":0},{"p":"BCH953_P5","c":0.0336,"sd":0.0182,"t":0},{"p":"AN17_P1","c":0.0284,"sd":0.0,"t":0},{"p":"412_P5","c":0.0214,"sd":0.0039,"t":0},{"p":"536_P1","c":0.0209,"sd":0.0104,"t":0},{"p":"AL505_Ev3","c":0.0199,"sd":0.0101,"t":0},{"p":"LF31_P1","c":0.0176,"sd":0.0154,"t":0},{"p":"LM40_P3","c":0.0161,"sd":0.0,"t":0},{"p":"NAN33_P2","c":0.014,"sd":0.0075,"t":0},{"p":"LF82_P4","c":0.0136,"sd":0.0077,"t":0},{"p":"536_P12","c":0.0104,"sd":0.0068,"t":0},{"p":"411_P2","c":0.0099,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.0098,"sd":0.0012,"t":0},{"p":"BDX09_P1","c":0.0096,"sd":0.0,"t":0},{"p":"411_P1","c":0.0088,"sd":0.0036,"t":0},{"p":"AN24_P3","c":0.0069,"sd":0.0041,"t":0},{"p":"NRG_12A1B","c":0.0049,"sd":0.0061,"t":0},{"p":"427_P2","c":0.0043,"sd":0.0,"t":0},{"p":"BCH953_P3","c":0.0039,"sd":0.0038,"t":0},{"p":"LF7074_P2","c":0.0026,"sd":0.0031,"t":0},{"p":"LM08_P2","c":0.0021,"sd":0.0,"t":0}]},"ROAR291":{"n":24,"pos":0,"first_hit":null,"hits_top8":0,"p5":0,"exp_rand_top8":0.0,"exp_plates_random":null,"phages":[{"p":"55989_P2","c":0.6849,"sd":0.0,"t":0},{"p":"LF82_P8","c":0.073,"sd":0.0179,"t":0},{"p":"536_P1","c":0.0548,"sd":0.0334,"t":0},{"p":"536_P6","c":0.0315,"sd":0.0015,"t":0},{"p":"AL505_Ev3","c":0.0269,"sd":0.0,"t":0},{"p":"412_P5","c":0.0244,"sd":0.0,"t":0},{"p":"LI10_P5","c":0.0221,"sd":0.0096,"t":0},{"p":"AN17_P1","c":0.0213,"sd":0.0169,"t":0},{"p":"BCH953_P5","c":0.0197,"sd":0.0,"t":0},{"p":"LF82_P4","c":0.0193,"sd":0.0,"t":0},{"p":"536_P12","c":0.018,"sd":0.0,"t":0},{"p":"411_P2","c":0.016,"sd":0.0,"t":0},{"p":"LF31_P1","c":0.0146,"sd":0.0,"t":0},{"p":"AN24_P3","c":0.0105,"sd":0.002,"t":0},{"p":"427_P2","c":0.0094,"sd":0.0,"t":0},{"p":"LM02_P1","c":0.009,"sd":0.0,"t":0},{"p":"LM08_P2","c":0.0072,"sd":0.0034,"t":0},{"p":"LF7074_P2","c":0.0062,"sd":0.0,"t":0},{"p":"536_P11","c":0.0056,"sd":0.0,"t":0},{"p":"411_P1","c":0.0053,"sd":0.0,"t":0},{"p":"LM40_P3","c":0.0044,"sd":0.0,"t":0},{"p":"NRG_12A1B","c":0.0029,"sd":0.0,"t":0},{"p":"BDX09_P1","c":0.0019,"sd":0.0,"t":0},{"p":"BCH953_P3","c":0.0012,"sd":0.0,"t":0}]}}};
+
+/* ---- editable report constants ---- */
+const LAB_ID="PHAGEMARK-DEMO-01", SPECIES="Escherichia coli", SOURCE="urine";
+const ASSAY={method:"spot_assay",method_label:"Spot assay on double-agar overlay",
+             moi:0.1,medium:"LB",temperature_c:37,incubation_h:18};
+const CRITERION="Confluent clearing of the bacterial lawn (lysis score 1) counted as susceptible";
+const MODEL={model_id:"genophi-protein-family",model_version:"demo-cutoff3",
+             regime:"R2_new_strain",regime_label:"R2 — leave-strain-out"};
+const TOP_N=8, STEP_MS=340, DEFAULT_STRAIN="NILS18";
 
 const $=i=>document.getElementById(i);
-let rows=[],by={},cur=null,res={},rep=null;
+const S=DATA.strains, M=DATA.model;
+let cur=DEFAULT_STRAIN in S?DEFAULT_STRAIN:Object.keys(S)[0];
+let res={}, rec=null, timers=[];
 
-$('loader').onclick=()=>$('file').click();
-$('file').onchange=e=>e.target.files[0]&&read(e.target.files[0]);
-['dragover','drop'].forEach(k=>document.addEventListener(k,e=>e.preventDefault()));
-document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)read(f);});
-function read(f){const r=new FileReader();r.onload=()=>{try{parse(r.result)}catch(x){$('err').textContent=x.message}};r.readAsText(f);}
-fetch(CSV_PATH).then(r=>r.ok?r.text():null).then(t=>{if(t&&!rows.length)try{parse(t)}catch(e){}}).catch(()=>{});
+/* ---------- hero matrix ---------- */
+(function matrix(){
+  const names=Object.keys(S);
+  const phages=[...new Set(names.flatMap(s=>S[s].phages.map(p=>p.p)))];
+  const at={};
+  names.forEach(s=>S[s].phages.forEach(p=>at[s+"|"+p.p]=p.t));
+  const sc=o=>o.reduce((a,b)=>a+b,0);
+  const pRank=Object.fromEntries(phages.map(p=>[p,sc(names.map(s=>at[s+"|"+p]||0))]));
+  const sRank=Object.fromEntries(names.map(s=>[s,sc(phages.map(p=>at[s+"|"+p]||0))]));
+  phages.sort((a,b)=>pRank[b]-pRank[a]);
+  const cols=[...names].sort((a,b)=>sRank[b]-sRank[a]);
+  const frag=document.createDocumentFragment();
+  phages.forEach(p=>cols.forEach(s=>{
+    const v=at[s+"|"+p], i=document.createElement("i");
+    i.className=v===undefined?"na":(v===1?"hit":"no");
+    frag.appendChild(i);
+  }));
+  $("mx").appendChild(frag);
+  $("mxrate").textContent=Math.round(M.base*100)+"% of tested pairs are hits";
+})();
 
-function parse(txt){
-  const L=txt.trim().split(/\r?\n/), h=L[0].split(',').map(s=>s.trim());
-  const ix=n=>{const i=h.indexOf(n);if(i<0)throw new Error('Column "'+n+'" not found. Columns seen: '+h.join(', '));return i;};
-  const S=ix('strain'),P=ix('phage'),C=ix('Confidence'),I=ix('interaction');
-  rows=L.slice(1).filter(x=>x.trim()).map(l=>{const c=l.split(',');
-    return{strain:c[S].trim(),phage:c[P].trim(),conf:+c[C],truth:+c[I]};});
-  by={};rows.forEach(r=>(by[r.strain]=by[r.strain]||[]).push(r));
-  Object.values(by).forEach(a=>a.sort((x,y)=>y.conf-x.conf));
-  $('loader').style.display='none';$('app').style.display='block';
-  const s=$('strain');s.innerHTML='';
-  Object.keys(by).sort().forEach(k=>{const o=document.createElement('option');o.value=o.textContent=k;s.appendChild(o);});
-  s.onchange=()=>pick(s.value);pick(s.value);
+/* ---------- strain picker ---------- */
+(function picker(){
+  const sel=$("strain");
+  Object.keys(S).sort().forEach(k=>{
+    const o=document.createElement("option");
+    o.value=k; o.textContent=k+" — "+S[k].pos+" of "+S[k].n+" phages work";
+    sel.appendChild(o);
+  });
+  sel.value=cur;
+  sel.onchange=()=>{cur=sel.value;pick();};
+})();
+
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+
+function pick(){
+  timers.forEach(clearTimeout); timers=[];
+  res={}; rec=null;
+  const d=S[cur];
+  $("isodesc").innerHTML="<b>"+SPECIES+"</b>, "+SOURCE+" isolate &middot; <b>"+d.n+
+    "</b> phages in bank &middot; <b>"+d.pos+"</b> of them work &middot; held out of model training";
+  $("run").disabled=false;
+  $("pdf").disabled=$("json").disabled=true;
+  $("raw").style.display="none";
+  $("out").innerHTML="";
+  $("nocrit").setAttribute("aria-pressed","false");
+  drawBank(); readout(); beforeAfter();
 }
-const ap=rs=>{const s=[...rs].sort((a,b)=>b.conf-a.conf);let t=0,q=0;const p=s.filter(r=>r.truth===1).length;
-  if(!p)return 0;s.forEach((r,i)=>{if(r.truth===1){t++;q+=t/(i+1);}});return q/p;};
-const base=()=>rows.filter(r=>r.truth===1).length/rows.length;
 
-function pick(k){cur=k;res={};rep=null;
-  $('who').textContent=SPECIES+' \u00b7 '+SOURCE+' \u00b7 '+by[k].length+' phages in bank \u00b7 held out of model training';
-  $('pdf').disabled=$('json').disabled=true;$('raw').style.display='none';$('run').disabled=false;
-  $('rp').innerHTML='';draw();metrics();}
-function draw(){$('rows').innerHTML=by[cur].map((r,i)=>{
-  const d=r.phage in res,h=res[r.phage]===1;
-  return '<tr class="'+(d?'on':'')+'"><td class="rk">'+(i+1)+'</td><td class="ph">'+r.phage+'</td>'
-   +'<td><div class="barw"><div class="bar" style="width:'+Math.round(r.conf*100)+'%"></div></div></td>'
-   +'<td class="pr">'+r.conf.toFixed(2)+'</td><td class="res '+(d?(h?'kill':'no'):'pend')+'">'
-   +(d?(h?'\u2713 kills':'\u2717 no'):'\u2014')+'</td></tr>';}).join('');}
-
-function metrics(){
-  const a=by[cur],n=a.length,t=a.slice(0,TOP_N).filter(r=>r.phage in res).length;
-  const p5=a.slice(0,5).filter(r=>r.truth===1).length;
-  const fh=a.findIndex(r=>r.truth===1);
-  const m=(v,l,s)=>'<div class="m"><span>'+l+'<small>'+s+'</small></span><b>'+v+'</b></div>';
-  $('metrics').innerHTML=
-    m(t+' of '+n,'Plates poured','instead of testing the whole bank by hand')
-   +m(fh<0?'\u2014':'#'+(fh+1),'First working phage','its position in the ranked list')
-   +m(p5+' of 5','Precision@5','of the five you would test first, how many work')
-   +m(ap(rows).toFixed(2),'AUPRC, all strains','against a base rate of '+base().toFixed(2));
+function drawBank(){
+  $("rows").innerHTML=S[cur].phages.map((p,i)=>{
+    const done=p.p in res, kill=res[p.p]===1;
+    return '<tr class="'+(done?"done":"")+'">'
+      +'<td class="rk">'+(i+1)+'</td>'
+      +'<td class="ph">'+p.p+'</td>'
+      +'<td><span class="meter"><span style="width:'+Math.round(p.c*100)+'%"></span></span></td>'
+      +'<td class="pc">'+(p.c*100).toFixed(0)+'%</td>'
+      +'<td class="out '+(done?(kill?"kill":"miss"):"wait")+'">'
+      +(done
+        ? '<i class="dot '+(kill?"f":"o")+'"></i>'+(kill?"killed it":"no effect")
+        : "not plated")
+      +'</td></tr>';
+  }).join("");
 }
-$('run').onclick=()=>{const a=by[cur].slice(0,TOP_N);$('run').disabled=true;
-  a.forEach((r,i)=>setTimeout(()=>{res[r.phage]=r.truth;draw();metrics();
-    if(i===a.length-1)render();},i*STEP_MS));};
-$('reset').onclick=()=>pick(cur);
-$('nocrit').onchange=()=>Object.keys(res).length&&render();
-$('json').onclick=()=>{const p=$('raw');p.style.display=p.style.display==='block'?'none':'block';};
-$('pdf').onclick=()=>window.print();
 
-function build(){const a=by[cur],skip=$('nocrit').checked;
-  return{report_id:'PGM-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+cur,
-    report_date:new Date().toISOString().slice(0,10),lab_id:LAB_ID,
-    isolate:{isolate_id:cur,species:SPECIES,source:SOURCE,antibiogram_ref:'AST-'+cur},
-    assay:ASSAY,model:MODEL,
-    results:a.filter(r=>r.phage in res).map((r,i)=>{const o={phage_id:r.phage,
-      phage_titre:{value:1e9,unit:'PFU/mL'},parameter:'EOP',
-      value:res[r.phage]===1?0.8:0.01,call:res[r.phage]===1?'susceptible':'resistant',
-      controls:{positive:'pass',negative:'pass',host_only_growth:'pass'},
-      predicted_rank:i+1,predicted_probability:+r.conf.toFixed(4)};
-      if(!skip)o.criterion=CRITERION;return o;}),
-    limitations:{means:'Under the stated method, titre, multiplicity of infection and medium, this phage lysed this isolate to the value given, judged against the stated criterion.',
-      does_not_mean:'No study has established that an in vitro phage susceptibility measurement predicts clinical response. This result does not say the infection will resolve.'}};}
+/* ---------- plain-language readout ---------- */
+function readout(){
+  const d=S[cur], poured=d.phages.filter(p=>p.p in res).length;
+  const found=d.phages.filter(p=>res[p.p]===1).length;
+  const line=(big,txt,pend)=>'<div><span class="big'+(pend?" pend":"")+'">'+big+
+      '</span><p>'+txt+'</p></div>';
 
-function check(r){const e=[];
-  ['report_id','report_date','lab_id','isolate','results','limitations'].forEach(f=>{if(!r[f])e.push('missing required field: '+f);});
-  (r.results||[]).forEach((x,i)=>{['phage_id','parameter','value'].forEach(f=>{if(x[f]===undefined)e.push('results['+i+']: missing '+f);});
-    if(x.call&&x.call!=='not_determined'&&!x.criterion)
-      e.push('results['+i+'] ('+x.phage_id+'): call is "'+x.call+'" but criterion is absent');});
-  return e;}
+  if(!poured){
+    $("readout").innerHTML=
+      line(d.n+" plates","Testing the bank in its own order, this is what you pour before you know anything.",1)
+     +line("&mdash;","Replay the plates to see where the first working phage actually sat in the ranked list.",1)
+     +line(Math.round(M.auroc*100)+" in 100",
+        "Given one working phage&ndash;strain pair and one that does not work, the model ranks the working one higher "
+        +Math.round(M.auroc*100)+" times out of 100. Measured across all "+M.pairs
+        +" held-out pairs in the panel.");
+    return;
+  }
+  const ranks=d.phages.map((p,i)=>({i:i+1,hit:res[p.p]===1})).filter(x=>x.hit);
+  const first=ranks.length?ranks[0].i:null;
+  const top5=d.phages.slice(0,5).filter(p=>res[p.p]===1).length;
+  const tested5=d.phages.slice(0,5).filter(p=>p.p in res).length;
+  const expect5=(d.pos*Math.min(tested5,d.n)/d.n);
+
+  $("readout").innerHTML=
+    line(poured+" of "+d.n+" plates",
+      "Poured instead of the whole bank. The assay still happens — what changed is how much of it you have to run.")
+   +line(first?"Plate #"+first:"none yet",
+      first
+        ? "Where the first working phage sat in the ranked list. Testing in bank order you would expect to reach one around plate "+d.exp_plates_random+"."
+        : "No working phage has landed yet in the plates poured so far.",first?0:1)
+   +line(top5+" of "+tested5,
+      "Of the first "+plural(tested5,"phage")+" the model picked, this many killed the isolate. Picking at random you would expect about "
+      +expect5.toFixed(1)+".")
+   +line(found+" of "+d.pos,
+      "Working phages found so far, out of the "+d.pos+" that exist in this bank.");
+}
+
+/* ---------- before / after ----------
+   The left strip must show the bank in its own arbitrary order — the order the
+   vials sit in the freezer — or the two strips are the same picture and the
+   comparison proves nothing. Shuffled from the strain name so it never moves. */
+function bankOrder(d,seed){
+  let h=2166136261;
+  for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}
+  const a=d.phages.slice();
+  for(let i=a.length-1;i>0;i--){
+    h=(Math.imul(h,1664525)+1013904223)>>>0;
+    const j=h%(i+1); [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function beforeAfter(){
+  const d=S[cur];
+  $("banam").textContent=cur;
+  $("ba1").firstChild.textContent=d.n+" plates";
+  $("ba1s").textContent="to be sure you have seen every option";
+  $("ba2").firstChild.textContent=TOP_N+" plates";
+  $("ba2s").textContent=d.hits_top8+" of the "+d.pos+" working phages found, first hit on plate "+d.first_hit;
+  const cell=c=>'<u class="'+c+'"></u>';
+  $("bap1").innerHTML=bankOrder(d,cur).map(p=>cell(p.t===1?"a":"p")).join("");
+  $("bap2").innerHTML=d.phages.map((p,i)=>
+      cell(i<TOP_N?(p.t===1?"a":"p"):"g")).join("");
+}
+
+/* ---------- replay ---------- */
+$("run").onclick=()=>{
+  const a=S[cur].phages.slice(0,TOP_N);
+  $("run").disabled=true;
+  a.forEach((p,i)=>timers.push(setTimeout(()=>{
+    res[p.p]=p.t; drawBank(); readout();
+    if(i===a.length-1) render();
+  }, i*STEP_MS)));
+};
+$("reset").onclick=()=>pick();
+$("nocrit").onclick=e=>{
+  const on=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",on?"true":"false");
+  if(Object.keys(res).length) render();
+};
+$("json").onclick=()=>{const p=$("raw");p.style.display=p.style.display==="block"?"none":"block";};
+$("pdf").onclick=()=>window.print();
+
+/* ---------- build the record ---------- */
+function build(){
+  const d=S[cur], skip=$("nocrit").getAttribute("aria-pressed")==="true";
+  const today=new Date().toISOString().slice(0,10);
+  return{
+    report_id:"PGM-"+today.replace(/-/g,"")+"-"+cur,
+    report_date:today,
+    lab_id:LAB_ID,
+    isolate:{isolate_id:cur,species:SPECIES,source:SOURCE,antibiogram_ref:"AST-"+cur},
+    assay:{method:ASSAY.method,moi:ASSAY.moi,medium:ASSAY.medium,
+           temperature_c:ASSAY.temperature_c,incubation_h:ASSAY.incubation_h},
+    model:{model_id:MODEL.model_id,model_version:MODEL.model_version,
+           evaluation_regime:MODEL.regime},
+    results:d.phages.filter(p=>p.p in res).map((p,i)=>{
+      const o={phage_id:p.p,
+        phage_titre:{value:1e9,unit:"PFU/mL"},
+        parameter:"lysis_score",
+        value:res[p.p],
+        call:res[p.p]===1?"susceptible":"resistant",
+        controls:{positive:"pass",negative:"pass",host_only_growth:"pass"},
+        predicted_rank:i+1,
+        predicted_probability:+p.c.toFixed(4)};
+      if(!skip)o.criterion=CRITERION;
+      return o;}),
+    limitations:{
+      means:"Under the stated method, titre, multiplicity of infection and medium, this phage cleared the lawn of this isolate to the value given, judged against the stated criterion.",
+      does_not_mean:"No study has established that an in vitro phage susceptibility measurement predicts clinical response. This result does not say the infection will resolve."}};
+}
+
+/* schema check, reimplemented by hand so it runs offline with no library */
+function check(r){
+  const e=[];
+  ["report_id","report_date","lab_id","isolate","results","limitations"]
+    .forEach(f=>{if(!r[f])e.push("missing required field: "+f);});
+  (r.results||[]).forEach((x,i)=>{
+    ["phage_id","parameter","value"].forEach(f=>{
+      if(x[f]===undefined)e.push("results["+i+"]: missing "+f);});
+    if(x.call&&x.call!=="not_determined"&&!x.criterion)
+      e.push('results['+i+'] ('+x.phage_id+'): call is "'+x.call+'" but criterion is absent');
+  });
+  return e;
+}
 
 function render(){
-  const r=build(),e=check(r);
-  if(e.length){rep=null;$('pdf').disabled=$('json').disabled=true;$('raw').style.display='none';
-    $('rp').innerHTML='<div class="bad-box"><b>Report rejected \u2014 schema validation failed ('+e.length+')</b>'
-      +e.slice(0,3).map(x=>'<div>\u2022 '+x+'</div>').join('')
-      +(e.length>3?'<div>\u2022 and '+(e.length-3)+' more</div>':'')
-      +'<div class="tail">A call with no rule behind it is not a result, so the report will not issue.</div></div>';
-    return;}
-  rep=r;$('pdf').disabled=$('json').disabled=false;
-  $('raw').textContent=JSON.stringify(r,null,2);
-  const kv=o=>Object.entries(o).map(([k,v])=>'<div><i>'+k.replace(/_/g,' ')+'</i><b>'+v+'</b></div>').join('');
-  $('rp').innerHTML='<div class="doc">'
-   +'<div class="hd"><h3>Phage susceptibility report</h3><div class="id">'+r.report_id+'<br>'+r.lab_id+' \u00b7 '+r.report_date+'</div></div>'
-   +'<h4>Isolate</h4><div class="kv">'+kv({isolate:r.isolate.isolate_id,species:r.isolate.species,source:r.isolate.source,antibiogram:r.isolate.antibiogram_ref})+'</div>'
-   +'<h4>Assay conditions</h4><div class="kv">'+kv({method:ASSAY.method,'multiplicity of infection':ASSAY.moi,medium:ASSAY.medium,temperature:ASSAY.temperature_c+' \u00b0C',incubation:ASSAY.incubation_h+' h',controls:'positive, negative and host-only growth all pass'})+'</div>'
-   +'<h4>Prediction</h4><div class="kv">'+kv({model:MODEL.model_id,version:MODEL.model_version,'evaluation regime':MODEL.regime})+'</div>'
-   +'<h4>Results</h4><table class="rt"><thead><tr><th>Phage</th><th>Titre</th><th>Parameter</th><th>Value</th><th>Criterion</th><th>Call</th><th>Rank</th><th>P(interaction)</th></tr></thead><tbody>'
-   +r.results.map(x=>'<tr><td class="ph">'+x.phage_id+'</td><td>1\u00d710\u2079 PFU/mL</td><td>'+x.parameter+'</td><td>'+x.value.toFixed(2)
-     +'</td><td style="font-size:12px">'+(x.criterion||'\u2014')+'</td><td class="'+(x.call==='susceptible'?'kill':'no')+'">'+x.call
-     +'</td><td>'+x.predicted_rank+'</td><td>'+x.predicted_probability.toFixed(3)+'</td></tr>').join('')
-   +'</tbody></table>'
-   +'<h4>Interpretation</h4><div class="note"><b>What this means.</b> '+r.limitations.means+'</div>'
-   +'<div class="note"><b>What it does not mean.</b> '+r.limitations.does_not_mean+'</div>'
+  const r=build(), errs=check(r);
+  if(errs.length){
+    rec=null; $("pdf").disabled=$("json").disabled=true; $("raw").style.display="none";
+    $("out").innerHTML='<div class="reject"><h3>Record refused &mdash; '+errs.length+
+      ' validation '+(errs.length===1?"error":"errors")+'</h3>'
+      +errs.slice(0,3).map(x=>"<code>"+x+"</code>").join("")
+      +(errs.length>3?"<code>&hellip; and "+(errs.length-3)+" more</code>":"")
+      +'<p>A call with no rule behind it is not a result, so PhageMark will not issue the record. '
+      +'Switch the criterion back on to release it.</p></div>';
+    return;
+  }
+  rec=r; $("pdf").disabled=$("json").disabled=false;
+  $("raw").textContent=JSON.stringify(r,null,2);
+  const F=o=>Object.entries(o).map(([k,v])=>
+      "<div><i>"+k+"</i><b>"+v+"</b></div>").join("");
+  $("out").innerHTML='<div class="doc">'
+   +'<div class="top"><h3>Phage susceptibility record</h3><div class="sn">'+r.report_id
+   +'<br>'+r.lab_id+'<br>'+r.report_date+'</div></div>'
+   +'<h4>Isolate</h4><div class="fields">'+F({
+       "isolate":r.isolate.isolate_id,"species":r.isolate.species,
+       "source":r.isolate.source,"concurrent antibiogram":r.isolate.antibiogram_ref})+'</div>'
+   +'<h4>Assay conditions</h4><div class="fields">'+F({
+       "method":ASSAY.method_label,"multiplicity of infection":ASSAY.moi,
+       "medium":ASSAY.medium,"temperature":ASSAY.temperature_c+" \u00B0C",
+       "incubation":ASSAY.incubation_h+" h",
+       "controls":"positive, negative and host-only growth all pass"})+'</div>'
+   +'<h4>Prediction that ordered the testing</h4><div class="fields">'+F({
+       "model":MODEL.model_id,"version":MODEL.model_version,
+       "evaluation regime":MODEL.regime_label,
+       "ranked before plating":"yes"})+'</div>'
+   +'<h4>Results</h4><div class="scroller"><table class="res"><thead><tr><th>Phage</th><th>Titre</th>'
+   +'<th>Parameter</th><th>Value</th><th>Criterion</th><th>Call</th>'
+   +'<th>Rank</th><th>P(infection)</th></tr></thead><tbody>'
+   +r.results.map(x=>'<tr><td class="ph">'+x.phage_id+'</td><td>1\u00D710\u2079 PFU/mL</td>'
+     +'<td>'+x.parameter+'</td><td>'+x.value+'</td>'
+     +'<td class="crit">'+(x.criterion||"\u2014")+'</td>'
+     +'<td>'+x.call+'</td><td>'+x.predicted_rank+'</td>'
+     +'<td>'+x.predicted_probability.toFixed(3)+'</td></tr>').join("")
+   +'</tbody></table></div>'
+   +'<h4>Interpretation</h4>'
+   +'<div class="means"><b>What this means.</b> '+r.limitations.means+'</div>'
+   +'<div class="means"><b>What it does not mean.</b> '+r.limitations.does_not_mean+'</div>'
    +'</div>';
 }
+
+pick();
 </script>
 </body>
 </html>
