@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/phagogram_report.schema.json",
+  "title": "Phagogram report",
+  "description": "A machine-readable phage susceptibility report. Field set follows the reporting recommendations in Fokas & Vantarakis, Acta Microbiologica Hellenica 71(4):49 (2026), doi:10.3390/amh71040049, which states that no validated breakpoints or reference standard exist and that a report should carry method, phage identity and titre, host, multiplicity of infection, parameter and value, criterion, controls and date, with susceptible/resistant used only alongside an explicit definition and the concurrent antibiogram reported beside it.",
+  "type": "object",
+  "required": [
+    "report_id",
+    "report_date",
+    "lab_id",
+    "isolate",
+    "results",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "report_id":   { "type": "string", "minLength": 1 },
+    "report_date": { "type": "string", "format": "date" },
+    "lab_id":      { "type": "string", "minLength": 1,
+                     "description": "Issuing centre. Without it, two results cannot be compared." },
+
+    "isolate": {
+      "type": "object",
+      "required": ["isolate_id", "species"],
+      "additionalProperties": false,
+      "properties": {
+        "isolate_id":      { "type": "string", "minLength": 1 },
+        "species":         { "type": "string", "minLength": 1 },
+        "source":          { "type": "string", "description": "urine, sputum, wound, blood, other" },
+        "antibiogram_ref": { "type": "string",
+                             "description": "Pointer to the concurrent antibiotic susceptibility result." }
+      }
+    },
+
+    "assay": {
+      "type": "object",
+      "description": "Conditions shared by every result in this report. Named sources of between-laboratory variability.",
+      "additionalProperties": false,
+      "properties": {
+        "method":        { "enum": ["spot_assay", "eop_double_agar_overlay",
+                                    "liquid_growth_kinetics", "atp_bioluminescence"] },
+        "moi":           { "type": "number", "minimum": 0 },
+        "medium":        { "type": "string" },
+        "temperature_c": { "type": "number" },
+        "incubation_h":  { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "model": {
+      "type": "object",
+      "description": "The predictor that ordered the testing, if one was used.",
+      "additionalProperties": false,
+      "properties": {
+        "model_id":           { "type": "string" },
+        "model_version":      { "type": "string" },
+        "evaluation_regime":  { "enum": ["R1_random_pairs", "R2_new_strain",
+                                         "R3_new_phage", "R4_both_new"],
+                                "description": "How this model was scored. R2 is leave-strain-out." }
+      }
+    },
+
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/phageResult" }
+    },
+
+    "limitations": {
+      "type": "object",
+      "required": ["means", "does_not_mean"],
+      "additionalProperties": false,
+      "properties": {
+        "means":         { "type": "string", "minLength": 1 },
+        "does_not_mean": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+
+  "$defs": {
+    "phageResult": {
+      "type": "object",
+      "required": ["phage_id", "parameter", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "phage_id":    { "type": "string", "minLength": 1 },
+        "phage_titre": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": { "type": "number", "minimum": 0 },
+            "unit":  { "enum": ["PFU/mL"] }
+          }
+        },
+        "parameter": { "enum": ["eop", "lysis_score", "auc_reduction"] },
+        "value":     { "type": "number" },
+        "criterion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The explicit rule converting value into call, e.g. 'EOP >= 0.1 counted as susceptible'."
+        },
+        "call": { "enum": ["susceptible", "reduced", "resistant", "not_determined"] },
+        "controls": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "positive":         { "enum": ["pass", "fail"] },
+            "negative":         { "enum": ["pass", "fail"] },
+            "host_only_growth": { "enum": ["pass", "fail"] }
+          }
+        },
+        "predicted_rank":        { "type": "integer", "minimum": 1 },
+        "predicted_probability": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+
+      "allOf": [
+        {
+          "$comment": "THE CONSTRAINT. A call without the rule that produced it is not a result. This is the one field the source recommendation implies but does not enforce, and the only part of this schema that is ours.",
+          "if":   { "required": ["call"],
+                    "properties": { "call": { "not": { "const": "not_determined" } } } },
+          "then": { "required": ["criterion"] }
+        }
+      ]
+    }
+  }
+}

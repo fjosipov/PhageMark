@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clearing — phage susceptibility, reported so it can be compared</title>
+<meta name="description" content="Rank a phage bank against a patient's bacterial isolate, then issue a phagogram report in a fixed, comparable format.">
+<style>
+:root{
+  --ink:#0f1720; --body:#3d4b5a; --mut:#6b7a89; --line:#e2e8ee; --soft:#f6f8fa;
+  --brand:#0e5a52; --brand-2:#e6f2f0; --good:#15705c; --bad:#a93b2b; --amber:#8a5d05;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;color:var(--body);background:#fff;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+h1,h2,h3,h4{color:var(--ink);line-height:1.2;letter-spacing:-.02em}
+a{color:var(--brand)}
+
+/* nav */
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);z-index:50}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:baseline;gap:11px}
+.brand b{font-size:19px;color:var(--ink);letter-spacing:.01em;font-weight:700}
+.brand span{font-size:12.5px;color:var(--mut)}
+nav a.gh{font-size:13.5px;text-decoration:none;color:var(--body);border:1px solid var(--line);padding:7px 13px;border-radius:7px}
+nav a.gh:hover{border-color:var(--brand);color:var(--brand)}
+
+/* hero */
+header{padding:66px 0 54px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:17px}
+header h1{font-size:46px;max-width:19ch;margin-bottom:20px}
+header p.lead{font-size:19px;max-width:60ch;color:var(--body)}
+header p.lead b{color:var(--ink);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:38px}
+.facts div{background:#fff;padding:19px 21px}
+.facts b{display:block;font-size:27px;color:var(--ink);letter-spacing:-.02em;font-weight:700}
+.facts span{font-size:13px;color:var(--mut);display:block;margin-top:3px}
+
+/* problem */
+.band{background:var(--soft);border-bottom:1px solid var(--line);padding:50px 0}
+.band h2{font-size:25px;margin-bottom:8px}
+.band>.wrap>p{max-width:62ch;margin-bottom:28px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.three article{background:#fff;border:1px solid var(--line);border-radius:10px;padding:21px}
+.three h3{font-size:16px;margin-bottom:7px}
+.three p{font-size:14px;color:var(--body)}
+.step{font:700 11px/1 var(--mono);color:var(--brand);background:var(--brand-2);display:inline-block;padding:5px 8px;border-radius:5px;margin-bottom:11px;letter-spacing:.06em}
+
+/* tool */
+section.tool{padding:52px 0 64px}
+.tool h2{font-size:25px;margin-bottom:8px}
+.tool>.wrap>p.sub{max-width:62ch;margin-bottom:26px}
+#loader{border:2px dashed var(--line);border-radius:12px;padding:46px;text-align:center;cursor:pointer;background:var(--soft)}
+#loader:hover{border-color:var(--brand);background:#fff}
+#loader b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+#loader small{color:var(--mut);font-size:13.5px}
+#err{color:var(--bad);font-size:13.5px;margin-top:12px}
+
+#app{display:none}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff}
+.cap{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:14px}
+select{font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff;color:var(--ink);font-family:inherit}
+.who{font-size:13.5px;color:var(--mut);margin-top:10px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:0 7px 8px;font-weight:700}
+td{padding:5px 7px;border-top:1px solid #f0f3f6}
+tr.on td{background:#fbfdfc}
+.rk{width:26px;color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
+.ph{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.barw{width:96px;height:8px;background:#eef2f5;border-radius:4px;overflow:hidden}
+.bar{height:8px;background:var(--brand)}
+.pr{width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+.res{width:82px;font-weight:700;font-size:13px}
+.kill{color:var(--good)}.no{color:var(--bad)}.pend{color:#ccd5dd}
+
+button{font:600 15px inherit;padding:11px 19px;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;font-family:inherit}
+button.ghost{background:#fff;color:var(--brand)}
+button:disabled{opacity:.35;cursor:default}
+.btns{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+label.tog{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--amber);cursor:pointer;user-select:none}
+
+.m{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid #f0f3f6}
+.m:last-child{border:0}
+.m b{font-variant-numeric:tabular-nums;font-size:19px;color:var(--ink);font-weight:700}
+.m span{font-size:14px;color:var(--ink)}
+.m small{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:1px}
+
+/* report */
+#rp{margin-top:20px}
+.doc{border:1px solid var(--line);border-radius:12px;padding:30px 34px;background:#fff}
+.doc .hd{border-bottom:2px solid var(--ink);padding-bottom:13px;margin-bottom:17px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.doc .hd h3{font-size:19px}
+.doc .hd .id{font-family:var(--mono);font-size:11.5px;color:var(--mut);text-align:right;line-height:1.5}
+.doc h4{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 26px;font-size:13.5px}
+.kv div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:3px 0}
+.kv i{font-style:normal;color:var(--mut)}
+.kv b{font-weight:600;color:var(--ink)}
+table.rt{font-size:13px;margin-top:4px}
+table.rt th{border-bottom:1px solid var(--line);padding-bottom:5px}
+table.rt td{padding:5px 7px}
+.note{font-size:12.5px;color:var(--body);border-left:3px solid var(--line);padding:3px 0 3px 13px;margin-top:8px}
+.note b{color:var(--ink)}
+.bad-box{border:1px solid #e9bbb2;background:#fdf3f1;color:var(--bad);border-radius:10px;padding:18px 20px;font-size:14px}
+.bad-box b{display:block;margin-bottom:8px;color:var(--bad)}
+.bad-box div{margin:3px 0}
+.bad-box .tail{color:var(--body);margin-top:10px;font-size:13px}
+pre{background:#0f1720;color:#e4ebf1;padding:15px;border-radius:9px;font:11.5px/1.5 var(--mono);overflow:auto;max-height:340px;margin-top:12px;white-space:pre-wrap;display:none}
+
+footer{border-top:1px solid var(--line);padding:38px 0 52px;font-size:13.5px;color:var(--mut)}
+footer h4{font-size:13px;color:var(--ink);margin-bottom:8px}
+footer p{max-width:72ch;margin-bottom:9px}
+
+@media(max-width:900px){
+  .grid,.three,.facts,.kv{grid-template-columns:1fr}
+  header h1{font-size:34px}
+}
+
+/* print = the PDF */
+@media print{
+  nav,header,.band,.tool h2,.tool p.sub,.grid>.card:first-child,#metricsCard,
+  .btns,#loader,footer,pre,#printhide{display:none!important}
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  section.tool{padding:0}
+  .grid{display:block}
+  #rp{margin:0}
+  .doc{border:0;padding:0;border-radius:0}
+  .doc .hd{border-bottom:2px solid #000}
+  @page{size:A4;margin:18mm 16mm}
+  table.rt tr{page-break-inside:avoid}
+  .doc h4{page-break-after:avoid}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="brand"><b>CLEARING</b><span>phage susceptibility, reported so it can be compared</span></div>
+  <a class="gh" href="#tool">Open the console</a>
+</div></nav>
+
+<header><div class="wrap">
+  <div class="eyebrow">Strain-level phage matching</div>
+  <h1>Which virus kills this patient's bacteria?</h1>
+  <p class="lead">Antibiotics fail; bacteriophages are the alternative. But a phage kills one
+    bacterial strain and ignores the next, so every patient needs their own match — found today by
+    testing a freezer of phages against their isolate by hand, one plate at a time.
+    <b>Clearing ranks the bank before you test it, then issues the result in a format another
+    laboratory can actually read.</b></p>
+  <div class="facts">
+    <div><b>18&ndash;24 h</b><span>to read one phagogram by double-agar overlay</span></div>
+    <div><b>0&ndash;97%</b><span>reported true-positive rates across published prediction tools</span></div>
+    <div><b>none</b><span>validated breakpoints or reference standard, as of 2026</span></div>
+  </div>
+</div></header>
+
+<div class="band"><div class="wrap">
+  <h2>The result is not the hard part. Comparing it is.</h2>
+  <p>Several good models now predict strain-level phage–host interactions. What the field does not
+    have is any agreement on how a susceptibility result should be measured, called or written down.</p>
+  <div class="three">
+    <article><div class="step">01 RANK</div><h3>Test eight, not three hundred</h3>
+      <p>A model trained on published interaction data orders the whole bank by probability
+         before a single plate is poured. You test the top of the list.</p></article>
+    <article><div class="step">02 MEASURE</div><h3>The assay still happens</h3>
+      <p>Nothing here replaces the bench. Measured outcomes are recorded against the prediction,
+         so the prediction can be audited later rather than taken on trust.</p></article>
+    <article><div class="step">03 REPORT</div><h3>One format, every centre</h3>
+      <p>Method, titre, multiplicity of infection, controls, and the explicit criterion behind
+         every call. No call is accepted without the rule that produced it.</p></article>
+  </div>
+</div></div>
+
+<section class="tool" id="tool"><div class="wrap">
+  <h2>Console</h2>
+  <p class="sub">A patient isolate held out of training, the bank ranked against it, and the report
+     that comes out the other end.</p>
+
+  <div id="loader">
+    <b>Load predictions</b>
+    <small>Drop <code>select_features_model_predictions.csv</code> here, or click to choose it</small>
+    <div id="err"></div>
+  </div>
+  <input type="file" id="file" accept=".csv" hidden>
+
+  <div id="app">
+    <div class="grid">
+      <div class="card">
+        <div class="cap">Patient isolate</div>
+        <select id="strain"></select>
+        <div class="who" id="who"></div>
+        <div class="cap" style="margin:22px 0 10px">Phage bank &mdash; ranked before testing</div>
+        <table><thead><tr><th></th><th>Phage</th><th colspan="2">Predicted</th><th>Measured</th></tr></thead>
+          <tbody id="rows"></tbody></table>
+        <div class="btns">
+          <button id="run">Run plate &mdash; top 8</button>
+          <button id="reset" class="ghost">Reset</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="metricsCard">
+          <div class="cap">What it bought you</div>
+          <div id="metrics"></div>
+        </div>
+        <div class="btns" id="printhide">
+          <button id="pdf" class="ghost" disabled>Save report as PDF</button>
+          <button id="json" class="ghost" disabled>Show JSON</button>
+          <label class="tog"><input type="checkbox" id="nocrit"> emit without criterion</label>
+        </div>
+        <div id="rp"></div>
+        <pre id="raw"></pre>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <h4>What this is and is not</h4>
+  <p>A research prototype. It is not a diagnostic device and it is not validated for clinical use.
+     The field set follows the reporting recommendations in Fokas &amp; Vantarakis,
+     <i>Acta Microbiologica Hellenica</i> 71(4):49, 2026. Predictions come from models built with
+     GenoPHI (Noonan et al., <i>Nature Microbiology</i>, 2026) on published interaction matrices.</p>
+  <p>No study has established that an in vitro phage susceptibility measurement predicts clinical
+     response. Every report issued here says so on its face.</p>
+</div></footer>
+
+<script>
+/* ---- edit these ---- */
+const LAB_ID="CLEARING-DEMO-01", SPECIES="Escherichia coli", SOURCE="urine";
+const ASSAY={method:"EOP, double-agar overlay",moi:0.1,medium:"LB",temperature_c:37,incubation_h:18};
+const CRITERION="EOP \u2265 0.1 counted as susceptible";
+const MODEL={model_id:"genophi-protein-family",model_version:"demo",regime:"R2 \u2014 leave-strain-out"};
+const TOP_N=8, STEP_MS=300, CSV_PATH="data/select_features_model_predictions.csv";
+
+const $=i=>document.getElementById(i);
+let rows=[],by={},cur=null,res={},rep=null;
+
+$('loader').onclick=()=>$('file').click();
+$('file').onchange=e=>e.target.files[0]&&read(e.target.files[0]);
+['dragover','drop'].forEach(k=>document.addEventListener(k,e=>e.preventDefault()));
+document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)read(f);});
+function read(f){const r=new FileReader();r.onload=()=>{try{parse(r.result)}catch(x){$('err').textContent=x.message}};r.readAsText(f);}
+fetch(CSV_PATH).then(r=>r.ok?r.text():null).then(t=>{if(t&&!rows.length)try{parse(t)}catch(e){}}).catch(()=>{});
+
+function parse(txt){
+  const L=txt.trim().split(/\r?\n/), h=L[0].split(',').map(s=>s.trim());
+  const ix=n=>{const i=h.indexOf(n);if(i<0)throw new Error('Column "'+n+'" not found. Columns seen: '+h.join(', '));return i;};
+  const S=ix('strain'),P=ix('phage'),C=ix('Confidence'),I=ix('interaction');
+  rows=L.slice(1).filter(x=>x.trim()).map(l=>{const c=l.split(',');
+    return{strain:c[S].trim(),phage:c[P].trim(),conf:+c[C],truth:+c[I]};});
+  by={};rows.forEach(r=>(by[r.strain]=by[r.strain]||[]).push(r));
+  Object.values(by).forEach(a=>a.sort((x,y)=>y.conf-x.conf));
+  $('loader').style.display='none';$('app').style.display='block';
+  const s=$('strain');s.innerHTML='';
+  Object.keys(by).sort().forEach(k=>{const o=document.createElement('option');o.value=o.textContent=k;s.appendChild(o);});
+  s.onchange=()=>pick(s.value);pick(s.value);
+}
+const ap=rs=>{const s=[...rs].sort((a,b)=>b.conf-a.conf);let t=0,q=0;const p=s.filter(r=>r.truth===1).length;
+  if(!p)return 0;s.forEach((r,i)=>{if(r.truth===1){t++;q+=t/(i+1);}});return q/p;};
+const base=()=>rows.filter(r=>r.truth===1).length/rows.length;
+
+function pick(k){cur=k;res={};rep=null;
+  $('who').textContent=SPECIES+' \u00b7 '+SOURCE+' \u00b7 '+by[k].length+' phages in bank \u00b7 held out of model training';
+  $('pdf').disabled=$('json').disabled=true;$('raw').style.display='none';$('run').disabled=false;
+  $('rp').innerHTML='';draw();metrics();}
+function draw(){$('rows').innerHTML=by[cur].map((r,i)=>{
+  const d=r.phage in res,h=res[r.phage]===1;
+  return '<tr class="'+(d?'on':'')+'"><td class="rk">'+(i+1)+'</td><td class="ph">'+r.phage+'</td>'
+   +'<td><div class="barw"><div class="bar" style="width:'+Math.round(r.conf*100)+'%"></div></div></td>'
+   +'<td class="pr">'+r.conf.toFixed(2)+'</td><td class="res '+(d?(h?'kill':'no'):'pend')+'">'
+   +(d?(h?'\u2713 kills':'\u2717 no'):'\u2014')+'</td></tr>';}).join('');}
+
+function metrics(){
+  const a=by[cur],n=a.length,t=a.slice(0,TOP_N).filter(r=>r.phage in res).length;
+  const p5=a.slice(0,5).filter(r=>r.truth===1).length;
+  const fh=a.findIndex(r=>r.truth===1);
+  const m=(v,l,s)=>'<div class="m"><span>'+l+'<small>'+s+'</small></span><b>'+v+'</b></div>';
+  $('metrics').innerHTML=
+    m(t+' of '+n,'Plates poured','instead of testing the whole bank by hand')
+   +m(fh<0?'\u2014':'#'+(fh+1),'First working phage','its position in the ranked list')
+   +m(p5+' of 5','Precision@5','of the five you would test first, how many work')
+   +m(ap(rows).toFixed(2),'AUPRC, all strains','against a base rate of '+base().toFixed(2));
+}
+$('run').onclick=()=>{const a=by[cur].slice(0,TOP_N);$('run').disabled=true;
+  a.forEach((r,i)=>setTimeout(()=>{res[r.phage]=r.truth;draw();metrics();
+    if(i===a.length-1)render();},i*STEP_MS));};
+$('reset').onclick=()=>pick(cur);
+$('nocrit').onchange=()=>Object.keys(res).length&&render();
+$('json').onclick=()=>{const p=$('raw');p.style.display=p.style.display==='block'?'none':'block';};
+$('pdf').onclick=()=>window.print();
+
+function build(){const a=by[cur],skip=$('nocrit').checked;
+  return{report_id:'PGM-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+cur,
+    report_date:new Date().toISOString().slice(0,10),lab_id:LAB_ID,
+    isolate:{isolate_id:cur,species:SPECIES,source:SOURCE,antibiogram_ref:'AST-'+cur},
+    assay:ASSAY,model:MODEL,
+    results:a.filter(r=>r.phage in res).map((r,i)=>{const o={phage_id:r.phage,
+      phage_titre:{value:1e9,unit:'PFU/mL'},parameter:'EOP',
+      value:res[r.phage]===1?0.8:0.01,call:res[r.phage]===1?'susceptible':'resistant',
+      controls:{positive:'pass',negative:'pass',host_only_growth:'pass'},
+      predicted_rank:i+1,predicted_probability:+r.conf.toFixed(4)};
+      if(!skip)o.criterion=CRITERION;return o;}),
+    limitations:{means:'Under the stated method, titre, multiplicity of infection and medium, this phage lysed this isolate to the value given, judged against the stated criterion.',
+      does_not_mean:'No study has established that an in vitro phage susceptibility measurement predicts clinical response. This result does not say the infection will resolve.'}};}
+
+function check(r){const e=[];
+  ['report_id','report_date','lab_id','isolate','results','limitations'].forEach(f=>{if(!r[f])e.push('missing required field: '+f);});
+  (r.results||[]).forEach((x,i)=>{['phage_id','parameter','value'].forEach(f=>{if(x[f]===undefined)e.push('results['+i+']: missing '+f);});
+    if(x.call&&x.call!=='not_determined'&&!x.criterion)
+      e.push('results['+i+'] ('+x.phage_id+'): call is "'+x.call+'" but criterion is absent');});
+  return e;}
+
+function render(){
+  const r=build(),e=check(r);
+  if(e.length){rep=null;$('pdf').disabled=$('json').disabled=true;$('raw').style.display='none';
+    $('rp').innerHTML='<div class="bad-box"><b>Report rejected \u2014 schema validation failed ('+e.length+')</b>'
+      +e.slice(0,3).map(x=>'<div>\u2022 '+x+'</div>').join('')
+      +(e.length>3?'<div>\u2022 and '+(e.length-3)+' more</div>':'')
+      +'<div class="tail">A call with no rule behind it is not a result, so the report will not issue.</div></div>';
+    return;}
+  rep=r;$('pdf').disabled=$('json').disabled=false;
+  $('raw').textContent=JSON.stringify(r,null,2);
+  const kv=o=>Object.entries(o).map(([k,v])=>'<div><i>'+k.replace(/_/g,' ')+'</i><b>'+v+'</b></div>').join('');
+  $('rp').innerHTML='<div class="doc">'
+   +'<div class="hd"><h3>Phage susceptibility report</h3><div class="id">'+r.report_id+'<br>'+r.lab_id+' \u00b7 '+r.report_date+'</div></div>'
+   +'<h4>Isolate</h4><div class="kv">'+kv({isolate:r.isolate.isolate_id,species:r.isolate.species,source:r.isolate.source,antibiogram:r.isolate.antibiogram_ref})+'</div>'
+   +'<h4>Assay conditions</h4><div class="kv">'+kv({method:ASSAY.method,'multiplicity of infection':ASSAY.moi,medium:ASSAY.medium,temperature:ASSAY.temperature_c+' \u00b0C',incubation:ASSAY.incubation_h+' h',controls:'positive, negative and host-only growth all pass'})+'</div>'
+   +'<h4>Prediction</h4><div class="kv">'+kv({model:MODEL.model_id,version:MODEL.model_version,'evaluation regime':MODEL.regime})+'</div>'
+   +'<h4>Results</h4><table class="rt"><thead><tr><th>Phage</th><th>Titre</th><th>Parameter</th><th>Value</th><th>Criterion</th><th>Call</th><th>Rank</th><th>P(interaction)</th></tr></thead><tbody>'
+   +r.results.map(x=>'<tr><td class="ph">'+x.phage_id+'</td><td>1\u00d710\u2079 PFU/mL</td><td>'+x.parameter+'</td><td>'+x.value.toFixed(2)
+     +'</td><td style="font-size:12px">'+(x.criterion||'\u2014')+'</td><td class="'+(x.call==='susceptible'?'kill':'no')+'">'+x.call
+     +'</td><td>'+x.predicted_rank+'</td><td>'+x.predicted_probability.toFixed(3)+'</td></tr>').join('')
+   +'</tbody></table>'
+   +'<h4>Interpretation</h4><div class="note"><b>What this means.</b> '+r.limitations.means+'</div>'
+   +'<div class="note"><b>What it does not mean.</b> '+r.limitations.does_not_mean+'</div>'
+   +'</div>';
+}
+</script>
+</body>
+</html>
