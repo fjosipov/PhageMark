@@ -2,7 +2,7 @@
 
 **A standard, and the software that writes it.**
 
-Live: `https://<your-username>.github.io/<repo>/`
+Live: `https://fjosipov.github.io/PhageMark/`
 
 ---
 
