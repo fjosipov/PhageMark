@@ -233,6 +233,17 @@ table.res td.crit{font-size:11.5px;color:var(--body)}
 .reject h3{font:600 15px var(--sans);color:#9C3B29;margin-bottom:9px}
 .reject code{font-family:var(--mono);font-size:12px;display:block;color:#7E2F20;padding:2px 0}
 .reject p{font-size:13.5px;color:var(--body);margin-top:11px;max-width:62ch}
+.model{border:1px solid var(--line);background:#fff;padding:28px 32px;margin-bottom:36px}
+.model h3{font-size:22px;margin-bottom:9px}
+.model > p{font-size:15.5px;max-width:76ch;margin-bottom:20px}
+.model .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;
+             border-top:1px solid var(--line);padding-top:20px}
+.model .nums b{font:400 34px/1 var(--serif);color:var(--ink);display:block;margin-bottom:6px;letter-spacing:-.02em}
+.model .nums span{font-size:14px;color:var(--body);display:block;line-height:1.5}
+.model .nums i{font-style:normal;font-size:12.5px;color:var(--mut);display:block;margin-top:5px}
+.model .credit{font-size:13.5px;color:var(--mut);margin-top:20px;border-top:1px solid var(--hair);
+               padding-top:15px;max-width:76ch;line-height:1.6}
+.model .credit b{color:var(--ink);font-weight:600}
 .gloss{margin-top:34px;border-top:2px solid var(--ink);padding-top:16px}
 .gloss h4{font:600 14px var(--sans);color:var(--ink);margin-bottom:4px}
 .gloss > p{font-size:13.5px;color:var(--mut);margin-bottom:16px;max-width:70ch}
@@ -273,7 +284,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 @media(max-width:1000px){
   .hero .wrap,.cgrid,.about,.mxwrap{grid-template-columns:minmax(0,1fr)}
   .hero h1{font-size:40px;max-width:none}
-  .steps,.figs,.fields,.tiles,.roles,.gloss dl,footer .wrap{grid-template-columns:minmax(0,1fr)}
+  .steps,.figs,.fields,.tiles,.roles,.gloss dl,.model .nums,footer .wrap{grid-template-columns:minmax(0,1fr)}
   table.maps,table.maps thead,table.maps tbody,table.maps tr,table.maps td{display:block;width:auto}
   table.maps thead{display:none}
   table.maps tr{border-bottom:1px solid var(--line);padding:14px 0}
@@ -339,6 +350,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     <li data-group="how">
       <button type="button">How it works <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3.4 5 7 9 3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <div class="drop">
+        <a href="#standard"><b>Part one: the standard</b><span>The document the field needs, and what it requires</span></a>
         <a href="#how"><b>Rank, measure, record</b><span>The three steps, and which one is the product</span></a>
         <a href="#console"><b>The plate view</b><span>A whole phagogram as one readable circle</span></a>
         <a href="#console"><b>The record</b><span>The fixed field set, and the constraint that enforces it</span></a>
@@ -369,12 +381,12 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     <div class="glow"></div>
     <div class="wrap">
       <div>
-        <h1 id="h1">When antibiotics stop working.</h1>
-        <p class="lede">The fallback is a bacteriophage: a virus that eats bacteria. <b>But each one is picky. It kills some bacteria and ignores others, and you cannot tell which by looking.</b></p>
-        <p class="lede">PhageMark works out which ones to try first, then writes the answer down so another hospital can actually use it.</p>
+        <h1 id="h1">A standard, and the software that writes it.</h1>
+        <p class="lede">A phage is a virus that kills bacteria. Doctors use one when no antibiotic works any more. <b>But a result from one hospital cannot be compared with a result from another, because there is no agreed way to write it down.</b></p>
+        <p class="lede"><b>Part one</b> is the standard that fixes that, published free for the whole field. <b>Part two</b> is this software, which produces results in that format and will not release one without the rule behind it.</p>
         <div class="acts">
           <a class="btn" href="#console">Try the demo</a>
-          <a class="btn ghost" href="#problem">Start from the beginning</a>
+          <a class="btn ghost" href="#problem">What is a phage?</a>
         </div>
         <p class="note">Everything in the demo is real laboratory data. Nothing is simulated.</p>
       </div>
@@ -382,9 +394,9 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     </div>
   </div>
   <div class="tiles">
-    <a href="#problem"><h3>What a phage is</h3><p>A virus that hunts bacteria. Harmless to you, lethal to them, and very fussy about which ones it will eat.</p><span class="go">See why that matters</span></a>
-    <a href="#gap"><h3>Why it is hard</h3><p>Your infection needs its own phage. Labs find it by testing them one at a time, by hand, overnight.</p><span class="go">See the problem</span></a>
-    <a href="#console"><h3>What we built</h3><p>Software that picks which phages to test first, and writes the result in a form the next hospital can read.</p><span class="go">Try the demo</span></a>
+    <a href="#gap"><h3>The problem</h3><p>Two laboratories can test the same sample and report opposite results. Both are being honest.</p><span class="go">See why</span></a>
+    <a href="#standard"><h3>Part one: the standard</h3><p>A published document listing the minimum information a phage test result must contain. Free, and anyone may implement it.</p><span class="go">Read what it requires</span></a>
+    <a href="#console"><h3>Part two: the software</h3><p>It ranks which phages to test first, then writes the result in that format and refuses to release it without the rule.</p><span class="go">Try the demo</span></a>
   </div>
 </section>
 
@@ -476,10 +488,9 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 
   <div class="stat" style="margin-top:8px">
     <span class="big">Two people are told they have an <i>E.&nbsp;coli</i> infection.</span>
-    <p>They are not carrying the same bacteria. The two are as different from each other as a greyhound is from a
-      bulldog: same species, different animal. <b>A phage that wipes out one of them can leave the other completely
-      untouched.</b> That is why there is no such thing as "the <i>E.&nbsp;coli</i> phage", and why every patient
-      needs their own answer, found from scratch.</p>
+    <p>They are not carrying the same bacteria. Within one species the bacteria differ enough that
+      <b>a phage which kills one patient's bacteria can do nothing at all to the other's.</b> That is why there is
+      no single <i>E.&nbsp;coli</i> phage, and why every patient needs their own, found by testing.</p>
   </div>
 
   <p style="font-size:17px;max-width:66ch;margin:30px 0 38px">So a laboratory takes the patient's bacteria, grows
@@ -507,7 +518,8 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     </div>
   </div>
   <div class="acts" style="margin-top:44px">
-    <a class="btn ghost" href="#gap">Next: why the results don't travel</a>
+    <a class="btn" href="#console">See it solved in the demo</a>
+    <a class="btn ghost" href="#gap">Or: why results don't travel between labs</a>
   </div>
 </div></section>
 
@@ -519,10 +531,11 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     found, no other lab can safely believe it.</p>
 
   <div class="stat" style="margin-top:8px">
-    <span class="big">Two labs weigh the same parcel.</span>
-    <p>One calls it heavy. The other calls it light. Neither is lying and neither made a mistake.
-      <b>Nobody ever agreed what heavy means.</b> That is the actual state of phage testing today, and it is why
-      a result from one hospital is close to worthless at the next one.</p>
+    <span class="big">Deciding whether a phage worked is a judgement, not a measurement.</span>
+    <p>After the test, part of the sample has fewer bacteria than the rest. Someone has to decide whether that
+      counts. <b>One laboratory counts any reduction. Another requires the bacteria to be completely gone. A third
+      requires a measured ten thousand fold drop.</b> Same sample, three different answers, and all three
+      laboratories are being honest.</p>
   </div>
 
   <dl class="rows" style="margin-top:36px">
@@ -542,8 +555,8 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     <b>every result has to carry the rule that produced it, or the software refuses to issue it.</b> You can see
     that refusal happen in the demo.</p>
   <div class="acts" style="margin-top:36px">
-    <a class="btn" href="#console">See it refuse</a>
-    <a class="btn ghost" href="#mission">Why this matters</a>
+    <a class="btn" href="#standard">Part one: the standard</a>
+    <a class="btn ghost" href="#console">Part two: the software</a>
   </div>
 </div></section>
 
@@ -551,18 +564,45 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 <section class="page band" id="mission"><div class="wrap">
   <p class="eyebrow">Why we're building this</p>
   <h2>Antibiotics are a borrowed century, and the loan is being called in.</h2>
-  <p class="sub">There is no personal tragedy behind this company. There is a number, and the number is enough.</p>
-  <div class="figs">
-    <div class="f"><span class="big">1.27M</span><p>Deaths in 2019 directly attributable to bacterial antimicrobial resistance, worldwide.</p></div>
-    <div class="f"><span class="big">4.95M</span><p>Deaths associated with it in the same year, more than HIV/AIDS and malaria combined.</p></div>
-    <div class="f"><span class="big">6</span><p>Pathogens caused 929,000 of those deaths. <i>E.&nbsp;coli</i>, the organism in this demo, is one of them.</p></div>
-  </div>
-  <dl class="rows">
+  <p class="sub">There is no personal tragedy behind this company. There is a number, 1.27 million deaths a year,
+    and the number is enough.</p>
+  <dl class="rows" style="margin-top:34px">
     <div><dt>The fallback works</dt><dd><p>Phage therapy is not science fiction. Patients are being treated today, one at a time, under the rules that let a doctor reach for an unapproved medicine when nothing else is left. They recover. The biology is not the bottleneck.</p></dd></div>
     <div><dt>The bottleneck is paperwork</dt><dd><p>Every treated patient produces a file for the regulators, and every file needs a lab result that somebody else can read. Today those results are put together by hand, in spreadsheets, differently at every hospital, so they cannot be pooled, compared or filed.</p></dd></div>
     <div><dt>What we are actually doing</dt><dd><p>Not curing anything. Not replacing the bench. We are making the result portable, so that the evidence from one patient in Tbilisi is worth something to the next patient in Boston. That is a small job, and it is the one nobody has done.</p></dd></div>
   </dl>
-  <p style="margin-top:28px;font-size:15px;color:var(--mut)">Figures: Murray et al., <i>Global burden of bacterial antimicrobial resistance in 2019: a systematic analysis</i>, <i>The Lancet</i> 399(10325), 2022.</p>
+  <div class="acts" style="margin-top:36px">
+    <a class="btn ghost" href="#clinical">The numbers, and what the trials actually show</a>
+  </div>
+</div></section>
+
+<!-- ══ standard ══ -->
+<section class="page band" id="standard"><div class="wrap">
+  <p class="eyebrow">Part one</p>
+  <h2>The standard.</h2>
+  <p class="sub">A short published document listing the minimum information that a phage test result must contain,
+    written with co-authors from several of the centres that do this work. Free, and anyone may implement it.</p>
+
+  <dl class="rows" style="margin-top:34px">
+    <div><dt>What it requires</dt><dd><p>The method used, the strength of the phage preparation, the dose, the
+      control checks, and <b>the written rule the laboratory used to decide what counted as working.</b> That last
+      item is the one nobody records, and it is the reason results cannot be compared.</p></dd></div>
+    <div><dt>Why a paper and not a product</dt><dd><p>A standard that one company owns is a standard nobody else
+      adopts. So it belongs to the field: free, under a neutral name, and <b>anyone may build software that
+      implements it</b>, including people who compete with us.</p></dd></div>
+    <div><dt>How a standard like this gets adopted</dt><dd><p>It has happened twice before. MIAME in 2001 for
+      microarray data, MIQE in 2009 for PCR. In both cases a group of senior researchers published the minimum
+      requirements, <b>journals made it a condition of publishing</b>, and within a few years it was simply how
+      results were reported. MIQE reached nearly 2,000 citations in five years.</p></dd></div>
+    <div><dt>Said plainly, up front</dt><dd><p>We are also building the software in part two, which produces
+      results in this format and is sold to laboratories. <b>That is declared in the paper and to every centre we
+      approach.</b> The standard stays free. We sell the software, never the format, and never the data.</p></dd></div>
+  </dl>
+
+  <div class="acts" style="margin-top:40px">
+    <a class="btn" href="#console">Part two: see the software</a>
+    <a class="btn ghost" href="#gap">Why this is needed</a>
+  </div>
 </div></section>
 
 <!-- ══ how ══ -->
@@ -581,7 +621,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 <!-- ══ console ══ -->
 <section class="page band console" id="console"><div class="wrap">
   <p class="eyebrow">Demo console</p>
-  <h2>One patient, every phage in the freezer, and the document that comes out.</h2>
+  <h2>Part two: the software, running on real data.</h2>
   <p class="sub">Pick a patient, run the tests, then watch the software refuse to issue the result when you take
     the rule away.</p>
 
@@ -591,6 +631,26 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     The prediction was made by a model that had never been shown this patient's bacteria, so it is guessing
     honestly, exactly as it would for somebody who walked in this morning.
   </span></div>
+
+  <div class="model">
+    <h3>Where the AI is, and what we did not build</h3>
+    <p>The ranking comes from <b>GenoPHI</b>, a machine learning model that reads the genome of the patient's
+      bacteria and the genome of each phage, and predicts whether that phage will kill them. It was published in
+      <i>Nature Microbiology</i> in 2026 under an open licence. <b>We did not train it.</b> What we built is
+      everything around it: the scoring pipeline, the dish view, and the record that comes out the other end.</p>
+    <div class="nums">
+      <div><b id="m-auroc">&nbsp;</b><span>Hand the model one phage that works on a patient and one that does
+        not, and it puts the working one first this often.</span><i id="m-pairs"></i></div>
+      <div><b id="m-lift">&nbsp;</b><span>Better than chance at the top of the list.</span><i id="m-lift2"></i></div>
+      <div><b id="m-held">&nbsp;</b><span>Patients the model had seen before scoring them.</span><i>Every
+        prediction here was made with that patient removed from the training data entirely, which is the only
+        honest way to test it.</i></div>
+    </div>
+    <p class="credit"><b>The harder AI problem is the one underneath.</b> A model like this is only as good as the
+      lab results it learns from, and those results currently cannot be pooled, because every lab writes them
+      down differently. There is no training set to build the next model on. That is the bottleneck PhageMark
+      is actually for.</p>
+  </div>
 
   <div class="cgrid">
     <div>
@@ -800,9 +860,9 @@ let cur=DEFAULT_STRAIN in S?DEFAULT_STRAIN:Object.keys(S)[0];
 let res={}, rec=null, timers=[], lit=null, mxStarted=false;
 
 /* ═══ routing: one page at a time, in one file ═══ */
-const PAGES=["home","clinical","problem","gap","mission","how","console","about","credits"];
+const PAGES=["home","clinical","problem","gap","mission","standard","how","console","about","credits"];
 const GROUP={clinical:"problem",problem:"problem",gap:"problem",mission:"problem",
-             how:"how",console:"console",about:"about",credits:"about"};
+             standard:"how",how:"how",console:"console",about:"about",credits:"about"};
 function route(){
   let h=location.hash.replace(/^#/,"");
   if(PAGES.indexOf(h)<0) h="home";
@@ -1163,6 +1223,18 @@ function render(){
    +'<div class="means"><b>What it does not mean.</b> '+r.limitations.does_not_mean+'</div>'
    +'</div>';
 }
+
+/* the model panel, filled from the same numbers the console runs on */
+(function modelPanel(){
+  const lift = M.auprc / M.base;
+  $("m-auroc").textContent = Math.round(M.auroc*100)+" in 100";
+  $("m-pairs").textContent = "Area under the ROC curve "+M.auroc.toFixed(3)+", across all "+M.pairs
+    +" patient and phage pairs it was tested on.";
+  $("m-lift").textContent  = lift.toFixed(1)+"\u00D7";
+  $("m-lift2").textContent = "Average precision "+M.auprc.toFixed(2)+", against "+M.base.toFixed(3)
+    +" for guessing blind.";
+  $("m-held").textContent  = "0 of "+M.strains;
+})();
 
 pick();
 route();
