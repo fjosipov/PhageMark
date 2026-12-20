@@ -350,7 +350,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     <li data-group="how">
       <button type="button">How it works <svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3.4 5 7 9 3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
       <div class="drop">
-        <a href="#standard"><b>Part one: the standard</b><span>The document the field needs, and what it requires</span></a>
+        <a href="#standard"><b>The standard</b><span>The document the field needs, and what it requires</span></a>
         <a href="#how"><b>Rank, measure, record</b><span>The three steps, and which one is the product</span></a>
         <a href="#console"><b>The plate view</b><span>A whole phagogram as one readable circle</span></a>
         <a href="#console"><b>The record</b><span>The fixed field set, and the constraint that enforces it</span></a>
@@ -395,8 +395,8 @@ footer .fine b{color:#AEB9C7;font-weight:600}
   </div>
   <div class="tiles">
     <a href="#gap"><h3>The problem</h3><p>Two laboratories can test the same sample and report opposite results. Both are being honest.</p><span class="go">See why</span></a>
-    <a href="#standard"><h3>Part one: the standard</h3><p>A published document listing the minimum information a phage test result must contain. Free, and anyone may implement it.</p><span class="go">Read what it requires</span></a>
-    <a href="#console"><h3>Part two: the software</h3><p>It ranks which phages to test first, then writes the result in that format and refuses to release it without the rule.</p><span class="go">Try the demo</span></a>
+    <a href="#standard"><h3>The standard</h3><p>A published document listing the minimum information a phage test result must contain. Free, and anyone may implement it.</p><span class="go">Read what it requires</span></a>
+    <a href="#console"><h3>The software</h3><p>It ranks which phages to test first, then writes the result in that format and refuses to release it without the rule.</p><span class="go">Try the demo</span></a>
   </div>
 </section>
 
@@ -473,6 +473,26 @@ footer .fine b{color:#AEB9C7;font-weight:600}
       <p>Wants to combine results from more than one centre. Today they cannot, which is a large part of why
         there are only seven trials.</p></div>
   </div>
+
+  <h3 style="font-size:26px;margin:52px 0 6px">Is this a regulated medical device?</h3>
+  <p class="sub" style="margin-bottom:18px">Not as it stands, and the reason matters. We have drawn the line
+    deliberately and we would rather state it than be asked.</p>
+  <dl class="rows">
+    <div><dt>The report writer</dt><dd><p>Transferring, storing, converting the format of, and displaying a
+      result a laboratory has already produced is <b>outside the device definition</b> under the 21st Century
+      Cures Act. It is a reporting tool, not a diagnostic.</p></dd></div>
+    <div><dt>The ranking model</dt><dd><p>It orders <b>what the laboratory should test next</b>. It makes no
+      treatment recommendation, and the record states on its face that no study has shown an in vitro result
+      predicts clinical response. The FDA's clinical decision support guidance, reissued in January 2026, turns
+      on exactly that distinction.</p></dd></div>
+    <div><dt>The test itself</dt><dd><p>A phage susceptibility assay is a laboratory developed test. The FDA's
+      2024 rule bringing those under device regulation was <b>vacated by a federal court in March 2025</b>, and
+      in September 2025 the FDA reverted the regulation to its earlier text. They sit under CLIA today, not
+      device rules, though nobody should assume that is permanent.</p></dd></div>
+    <div><dt>Where the line is</dt><dd><p>The day this software says <b>"give this patient this phage"</b> it
+      becomes a medical device and needs clearance. It does not say that, and it will not until there is
+      evidence that would justify it.</p></dd></div>
+  </dl>
 
   <div class="acts" style="margin-top:40px">
     <a class="btn" href="#console">See a record being issued</a>
@@ -555,8 +575,8 @@ footer .fine b{color:#AEB9C7;font-weight:600}
     <b>every result has to carry the rule that produced it, or the software refuses to issue it.</b> You can see
     that refusal happen in the demo.</p>
   <div class="acts" style="margin-top:36px">
-    <a class="btn" href="#standard">Part one: the standard</a>
-    <a class="btn ghost" href="#console">Part two: the software</a>
+    <a class="btn" href="#standard">The standard</a>
+    <a class="btn ghost" href="#console">The software</a>
   </div>
 </div></section>
 
@@ -578,8 +598,8 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 
 <!-- ══ standard ══ -->
 <section class="page band" id="standard"><div class="wrap">
-  <p class="eyebrow">Part one</p>
-  <h2>The standard.</h2>
+  <p class="eyebrow">The standard</p>
+  <h2>A published format, free to anyone.</h2>
   <p class="sub">A short published document listing the minimum information that a phage test result must contain,
     written with co-authors from several of the centres that do this work. Free, and anyone may implement it.</p>
 
@@ -600,7 +620,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
   </dl>
 
   <div class="acts" style="margin-top:40px">
-    <a class="btn" href="#console">Part two: see the software</a>
+    <a class="btn" href="#console">See the software</a>
     <a class="btn ghost" href="#gap">Why this is needed</a>
   </div>
 </div></section>
@@ -621,7 +641,7 @@ footer .fine b{color:#AEB9C7;font-weight:600}
 <!-- ══ console ══ -->
 <section class="page band console" id="console"><div class="wrap">
   <p class="eyebrow">Demo console</p>
-  <h2>Part two: the software, running on real data.</h2>
+  <h2>The software, running on real data.</h2>
   <p class="sub">Pick a patient, run the tests, then watch the software refuse to issue the result when you take
     the rule away.</p>
 
@@ -707,9 +727,14 @@ footer .fine b{color:#AEB9C7;font-weight:600}
         <button class="btn" id="nocrit" aria-pressed="false">Delete the rule and try to issue it</button>
       </div>
 
-      <div class="acts" id="docacts">
-        <button class="btn ghost" id="pdf" disabled>Save record as PDF</button>
-        <button class="btn quiet" id="json" disabled>Show the JSON</button>
+      <div class="panel" id="docacts" style="margin-top:34px">
+        <h3>Take the document away</h3>
+        <p class="hint">This is the thing that leaves the laboratory. Two sides of A4, every field filled,
+          every verdict carrying its rule. Open it on any machine, send it to any hospital.</p>
+        <div class="acts" style="margin-top:14px">
+          <button class="btn" id="pdf" disabled>Download the record as a PDF</button>
+          <button class="btn quiet" id="json" disabled>Show the raw file</button>
+        </div>
       </div>
     </div>
   </div>
